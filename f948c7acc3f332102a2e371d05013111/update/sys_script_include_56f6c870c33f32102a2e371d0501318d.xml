@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.RetentionService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>RetentionService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var RetentionService = Class.create();
+RetentionService.prototype = {
+    initialize: function() {
+    },
+
+    purgeScans: function() {
+        try {
+            var maxScans = 10;
+
+            var cfg = new GlideRecord('x_1961958_ai_readi_config');
+            cfg.orderByDesc('sys_created_on');
+            cfg.setLimit(1);
+            cfg.query();
+
+            if (cfg.next()) {
+                if (cfg.isValidField('retention_max_scans')) {
+                    var temp = parseInt(cfg.getValue('retention_max_scans'), 10);
+                    if (!isNaN(temp) && temp > 0) {
+                        maxScans = temp;
+                    }
+                }
+            }
+
+            var scanIdsToKeep = [];
+            var recent = new GlideRecord('x_1961958_ai_readi_scan');
+            recent.orderByDesc('sys_created_on');
+            recent.setLimit(maxScans);
+            recent.query();
+
+            while (recent.next()) {
+                scanIdsToKeep.push(recent.getUniqueValue());
+            }
+
+            var deleted = 0;
+            var oldScan = new GlideRecord('x_1961958_ai_readi_scan');
+            oldScan.orderByDesc('sys_created_on');
+            oldScan.query();
+
+            while (oldScan.next()) {
+                var scanId = oldScan.getUniqueValue();
+
+                if (scanIdsToKeep.indexOf(scanId) === -1) {
+
+                    var rep = new GlideRecord('x_1961958_ai_readi_report');
+                    if (rep.isValidField('scan')) {
+                        rep.addQuery('scan', scanId);
+                        rep.query();
+                        while (rep.next()) {
+                            rep.deleteRecord();
+                        }
+                    }
+
+                    var finding = new GlideRecord('x_1961958_ai_readi_finding');
+                    if (finding.isValidField('scan')) {
+                        finding.addQuery('scan', scanId);
+                        finding.query();
+                        while (finding.next()) {
+                            finding.deleteRecord();
+                        }
+                    }
+
+                    oldScan.deleteRecord();
+                    deleted++;
+                }
+            }
+
+            return {
+                success: true,
+                deleted: deleted,
+                message: 'Old scans purged successfully'
+            };
+
+        } catch (e) {
+            gs.error('RetentionService.purgeScans error: ' + e.message);
+            return {
+                success: false,
+                code: 'PURGE_SCANS_ERROR',
+                message: e.message
+            };
+        }
+    },
+
+    type: 'RetentionService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 11:22:30</sys_created_on>
+        <sys_id>56f6c870c33f32102a2e371d0501318d</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>RetentionService</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_56f6c870c33f32102a2e371d0501318d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-23 10:36:26</sys_updated_on>
+    </sys_script_include>
+</record_update>

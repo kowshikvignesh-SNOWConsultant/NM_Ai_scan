@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_scope_privilege">
+    <sys_scope_privilege action="INSERT_OR_UPDATE">
+        <operation>execute</operation>
+        <source_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</source_scope>
+        <status>allowed</status>
+        <sys_class_name>sys_scope_privilege</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-23 10:37:32</sys_created_on>
+        <sys_id>b07957a1c37b32102a2e371d050131e2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Glide API: scripting</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_scope_privilege_b07957a1c37b32102a2e371d050131e2</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-23 10:37:32</sys_updated_on>
+        <target_name>Glide API: scripting</target_name>
+        <target_scope display_value="Global">global</target_scope>
+        <target_type>scriptable</target_type>
+    </sys_scope_privilege>
+</record_update>

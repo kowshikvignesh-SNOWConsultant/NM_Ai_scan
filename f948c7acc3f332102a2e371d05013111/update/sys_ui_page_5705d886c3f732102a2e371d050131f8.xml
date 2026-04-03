@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script><![CDATA[addLoadEvent(function() {
+  var msg = document.getElementById('scan_msg');
+  msg.innerHTML = 'Starting scan... please wait...';
+
+  try {
+    var ga = new GlideAjax('x_1961958_ai_readi.AiReadinessAjax');
+    ga.addParam('sysparm_name', 'startScan');
+    ga.addParam('sysparm_reason', 'dashboard_manual_trigger');
+
+    ga.getXMLAnswer(function(answer) {
+      if (!answer) {
+        msg.innerHTML = 'No response returned from scan service.';
+        return;
+      }
+
+      try {
+        var result = JSON.parse(answer);
+
+        if (result.success === true) {
+          if (result.status === 'queued_pending') {
+            msg.innerHTML = 'A scan is already running or queued. Please wait for it to complete.';
+          } else if (result.scan_id) {
+            msg.innerHTML = 'New scan started successfully.';
+          } else {
+            msg.innerHTML = result.message || 'Scan request accepted.';
+          }
+        } else {
+          msg.innerHTML = result.message || 'Unable to start scan.';
+        }
+      } catch (parseErr) {
+        msg.innerHTML = 'Response received, but could not parse result.';
+      }
+
+      setTimeout(function() {
+  window.location.href = '/now/platform-analytics-workspace/dashboards';
+}, 2500);
+    });
+  } catch (e) {
+    msg.innerHTML = 'Client error: ' + e.message;
+  }
+});
+
+function generateReport() {
+
+    // ]]>🔥<![CDATA[ Get scan sys_id from URL
+    var url = window.location.href;
+    var scanId = url.split('sys_id=')[1];
+
+    if (!scanId) {
+        alert("Scan ID not found");
+        return;
+    }
+}]]></client_script>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_1961958_ai_readi_x_1961958_ai_readi_run_scan.do</endpoint>
+        <html><![CDATA[<g:ui_form>
+  <div style="padding:20px;">
+    <h2>AI Readiness Scan</h2>
+    <div id="scan_msg">Starting scan... please wait...</div>
+  </div>
+</g:ui_form>
+<button class="btn btn-primary" onclick="generateReport()">
+  Print / Download PDF
+</button>]]></html>
+        <name>x_1961958_ai_readi_run_scan</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-24 09:37:25</sys_created_on>
+        <sys_id>5705d886c3f732102a2e371d050131f8</sys_id>
+        <sys_mod_count>10</sys_mod_count>
+        <sys_name>x_1961958_ai_readi_run_scan</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_ui_page_5705d886c3f732102a2e371d050131f8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-25 13:19:03</sys_updated_on>
+    </sys_ui_page>
+</record_update>

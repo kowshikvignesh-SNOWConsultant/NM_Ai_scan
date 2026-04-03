@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.AiReadinessAjax</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>AiReadinessAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var AiReadinessAjax = Class.create();
+AiReadinessAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+
+    startScan: function() {
+    try {
+        var reason = this.getParameter('sysparm_reason') || 'manual_ui_trigger';
+        var orch = new x_1961958_ai_readi.Orchestrator();
+        var result = orch.startScan(null, reason);
+
+        if (!result) {
+            return JSON.stringify({
+                success: false,
+                code: 'EMPTY_RESULT',
+                message: 'Orchestrator returned null or empty result'
+            });
+        }
+
+        return JSON.stringify({
+            success: result.success === true,
+            status: result.status || '',
+            scan_id: result.scan ? result.scan.sys_id : '',
+            correlation_id: result.correlation_id || '',
+            message: result.message || '',
+            code: result.code || ''
+        });
+
+    } catch (e) {
+        gs.error('AiReadinessAjax.startScan error: ' + e.message);
+        return JSON.stringify({
+            success: false,
+            code: 'START_SCAN_ERROR',
+            message: e.message
+        });
+    }
+},
+
+    cancelScan: function() {
+        try {
+            var scanId = this.getParameter('sysparm_scan_id');
+            var orch = new x_1961958_ai_readi.Orchestrator();
+            var result = orch.cancelScan(scanId);
+
+            if (!result) {
+                return JSON.stringify({
+                    success: false,
+                    code: 'EMPTY_RESULT',
+                    message: 'Orchestrator returned null or empty result'
+                });
+            }
+
+            return JSON.stringify({
+                success: result.success === true,
+                final_state: result.final_state || '',
+                message: result.message || '',
+                code: result.code || ''
+            });
+
+        } catch (e) {
+            gs.error('AiReadinessAjax.cancelScan error: ' + e.message);
+            return JSON.stringify({
+                success: false,
+                code: 'CANCEL_SCAN_ERROR',
+                message: e.message
+            });
+        }
+    },
+
+    generateReport: function() {
+        try {
+            var scanId = this.getParameter('sysparm_scan_id');
+            var reportType = this.getParameter('sysparm_report_type') || 'executive';
+
+            var svc = new x_1961958_ai_readi.ReportService();
+            var result = svc.generateReport(scanId, reportType);
+
+            if (!result) {
+                return JSON.stringify({
+                    success: false,
+                    code: 'EMPTY_RESULT',
+                    message: 'ReportService returned null or empty result'
+                });
+            }
+
+            return JSON.stringify({
+                success: result.success === true,
+                report_id: result.report_id || '',
+                message: result.message || '',
+                code: result.code || ''
+            });
+
+        } catch (e) {
+            gs.error('AiReadinessAjax.generateReport error: ' + e.message);
+            return JSON.stringify({
+                success: false,
+                code: 'GENERATE_REPORT_ERROR',
+                message: e.message
+            });
+        }
+    },
+
+    sendToBacklog: function() {
+        try {
+            var findingId = this.getParameter('sysparm_finding_id');
+            var targetType = this.getParameter('sysparm_target_type') || 'auto';
+
+            var svc = new x_1961958_ai_readi.BacklogService();
+            var result = svc.sendToBacklog(findingId, targetType);
+
+            if (!result) {
+                return JSON.stringify({
+                    success: false,
+                    code: 'EMPTY_RESULT',
+                    message: 'BacklogService returned null or empty result'
+                });
+            }
+
+            return JSON.stringify({
+                success: result.success === true,
+                table: result.table || '',
+                sys_id: result.sys_id || '',
+                message: result.message || '',
+                code: result.code || ''
+            });
+
+        } catch (e) {
+            gs.error('AiReadinessAjax.sendToBacklog error: ' + e.message);
+            return JSON.stringify({
+                success: false,
+                code: 'SEND_TO_BACKLOG_ERROR',
+                message: e.message
+            });
+        }
+    },
+
+    purgeScans: function() {
+        try {
+            var svc = new x_1961958_ai_readi.RetentionService();
+            var result = svc.purgeScans();
+
+            if (!result) {
+                return JSON.stringify({
+                    success: false,
+                    code: 'EMPTY_RESULT',
+                    message: 'RetentionService returned null or empty result'
+                });
+            }
+
+            return JSON.stringify({
+                success: result.success === true,
+                deleted: result.deleted || 0,
+                message: result.message || '',
+                code: result.code || ''
+            });
+
+        } catch (e) {
+            gs.error('AiReadinessAjax.purgeScans error: ' + e.message);
+            return JSON.stringify({
+                success: false,
+                code: 'PURGE_SCANS_ERROR',
+                message: e.message
+            });
+        }
+    },
+
+    type: 'AiReadinessAjax'
+});]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-23 07:11:52</sys_created_on>
+        <sys_id>da5966e1c3f332102a2e371d05013109</sys_id>
+        <sys_mod_count>11</sys_mod_count>
+        <sys_name>AiReadinessAjax</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_da5966e1c3f332102a2e371d05013109</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-24 11:32:06</sys_updated_on>
+    </sys_script_include>
+</record_update>

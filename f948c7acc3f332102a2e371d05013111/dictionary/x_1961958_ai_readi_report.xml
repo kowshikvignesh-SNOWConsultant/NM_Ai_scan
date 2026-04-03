@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="d3798f20c33732102a2e371d0501317a" label="NowModernize Report" max_length="40" name="x_1961958_ai_readi_report" type="collection">
+        <element default="0" label="Size Bytes" max_length="40" name="size_bytes" type="integer"/>
+        <element attributes="encode_utf8=false" label="Scan" mandatory="true" max_length="32" name="scan" reference="x_1961958_ai_readi_scan" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" label="Created At" max_length="40" name="created_at" type="glide_date_time"/>
+        <element label="Requested By" max_length="32" name="requested_by" reference="sys_user" type="reference"/>
+        <element choice="1" label="Type" mandatory="true" max_length="40" name="type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Technical" sequence="1" value="technical"/>
+                <element inactive_on_update="false" label="Executive" sequence="0" value="executive"/>
+            </choice>
+        </element>
+        <element attributes="edge_encryption_enabled=true" label="Attachment Sys ID" max_length="32" name="attachment_sys_id" type="string"/>
+        <element choice="1" label="Renderer" max_length="40" name="renderer" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="DOCX" sequence="1" value="docx"/>
+                <element inactive_on_update="false" label="PDF" sequence="0" value="pdf"/>
+            </choice>
+        </element>
+        <index name="index">
+            <element name="requested_by"/>
+        </index>
+        <index name="index2">
+            <element name="scan"/>
+        </index>
+    </element>
+</database>

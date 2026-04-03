@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.ReportsResource</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>ReportsResource</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ReportsResource = Class.create();
+ReportsResource.prototype = {
+
+  initialize: function() {
+    this.reportService = new x_1961958_ai_readi.ReportService();
+    this.auditService  = new x_1961958_ai_readi.AuditService();
+    this.envelope      = new x_1961958_ai_readi.EnvelopeUtil();
+    this.rbac          = new x_1961958_ai_readi.RBACUtil();
+  },
+
+  postReports: function(role, request) {
+    this.rbac.ensureRole(role, ["admin", "editor"]);
+    var corr = this.envelope.nextCorrelationId();
+    try {
+      if (!request || !request.scan) {
+        return { status: 400, body: this.envelope.errorEnvelope("MISSING_FIELD", "scan is required", null, corr) };
+      }
+      var scanSysId  = request.scan;
+      var reportType = request.type     || "executive";
+      var renderer   = request.renderer || "pdf";
+      var scanGr = new GlideRecord("x_1961958_ai_readi_scan");
+      if (!scanGr.get(scanSysId)) {
+        return { status: 404, body: this.envelope.errorEnvelope("NOT_FOUND", "Scan not found", null, corr) };
+      }
+      if (scanGr.getValue("state") !== "completed") {
+        return { status: 409, body: this.envelope.errorEnvelope("INVALID_STATE", "Scan is not in completed state", null, corr) };
+      }
+      var result = this.reportService.generateReport(scanSysId, reportType, renderer);
+      this.auditService.record("report_export", { scan: scanSysId, type: reportType, renderer: renderer }, corr);
+      return { status: 201, body: this.envelope.successEnvelope(result, corr) };
+    } catch(e) {
+      return { status: 500, body: this.envelope.errorEnvelope("INTERNAL_ERROR", e.message, null, corr) };
+    }
+  },
+
+  type: "ReportsResource"
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-25 11:59:41</sys_created_on>
+        <sys_id>e76ff952c377f2102a2e371d050131b6</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ReportsResource</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_e76ff952c377f2102a2e371d050131b6</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-25 11:59:41</sys_updated_on>
+    </sys_script_include>
+</record_update>

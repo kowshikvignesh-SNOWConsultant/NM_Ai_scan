@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="b2790f20c33732102a2e371d050131ea" label="NowModernize Scan" max_length="40" name="x_1961958_ai_readi_scan" type="collection">
+        <element choice="1" label="State" mandatory="true" max_length="40" name="state" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Failed" sequence="3" value="failed"/>
+                <element inactive_on_update="false" label="Running" sequence="0" value="running"/>
+                <element inactive_on_update="false" label="Canceled" sequence="4" value="canceled"/>
+                <element inactive_on_update="false" label="Completed" sequence="1" value="completed"/>
+                <element inactive_on_update="false" label="Partial" sequence="2" value="partial"/>
+            </choice>
+        </element>
+        <element default="0" label="Last10 Index" max_length="40" name="last10_index" type="integer"/>
+        <element attributes="edge_encryption_enabled=true" label="Scan Reason" max_length="255" name="reason" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Financials (JSON)" max_length="4000" name="financials" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Guardrail Flags (JSON)" max_length="2000" name="guardrail_flags" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Domain Set (JSON)" max_length="4000" name="domain_set" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Started At" max_length="40" name="started_at" type="glide_date_time"/>
+        <element attributes="edge_encryption_enabled=true" label="Completed At" max_length="40" name="completed_at" type="glide_date_time"/>
+        <element attributes="edge_encryption_enabled=true" label="Rule Pack Version" max_length="100" name="rule_pack_version" type="string"/>
+        <element label="Overall Score" max_length="40" name="overall_score" type="integer"/>
+        <element label="Requested By" max_length="32" name="requested_by" reference="sys_user" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" label="Scores (JSON)" max_length="4000" name="scores" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Weights Snapshot (JSON)" max_length="2000" name="weights_snapshot" type="string"/>
+        <index name="index">
+            <element name="requested_by"/>
+        </index>
+    </element>
+</database>

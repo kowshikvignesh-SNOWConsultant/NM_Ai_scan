@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.Orchestrator</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>Orchestrator</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var Orchestrator = Class.create();
+Orchestrator.prototype = {
+    LOCK_PROP: "x_1961958_ai_readi.scan.running",
+
+    initialize: function() {
+        this.scanRepo    = new x_1961958_ai_readi.ScanRepository();
+        this.evaluator   = new x_1961958_ai_readi.RuleEvaluator();
+        this.scorer      = new x_1961958_ai_readi.ScoreService();
+        this.financials  = new x_1961958_ai_readi.FinancialsService();
+        this.audit       = new x_1961958_ai_readi.AuditService();
+        this.config      = new x_1961958_ai_readi.ConfigService();
+    },
+
+    startScan: function(reason, domainSet, corrId) {
+        var scanId = null;
+        try {
+            var activeScan = new GlideRecord('x_1961958_ai_readi_scan');
+            activeScan.addEncodedQuery('stateINqueued,queued_pending,running,pending');
+            activeScan.orderByDesc('sys_created_on');
+            activeScan.setLimit(1);
+            activeScan.query();
+            if (activeScan.next()) {
+                return {
+                    success: true,
+                    status: 'queued_pending',
+                    scan: null,
+                    correlation_id: activeScan.getUniqueValue(),
+                    message: 'A scan is already running or queued.',
+                    code: ''
+                };
+            }
+
+            var cfg = this.config.getConfig();
+            var domains = domainSet || (cfg && cfg.domains) || [
+                'Performance','TechnicalDebt','Security','Integrations','Adoption'
+            ];
+
+            scanId = this.scanRepo.createRunning(reason || 'dashboard_manual_trigger', domains);
+            this.audit.record('scan_started', { scan: scanId, domains: domains }, corrId);
+
+            for (var i = 0; i < domains.length; i++) {
+                this.evaluator.evaluateDomain(scanId, domains[i]);
+            }
+
+            var scores     = this.scorer.computeScores(scanId);
+            var financials = this.financials.computeTotals('USD', false, scanId);
+
+            this.scanRepo.setState(scanId, 'completed', {
+                scores:     scores,
+                financials: financials
+            });
+new DashboardPdfService().queuePdfEmailForScan(scanId);
+            this.audit.record('scan_completed', {
+                scan:    scanId,
+                overall: scores.overall
+            }, corrId);
+
+            return {
+                success:        true,
+                status:         'completed',
+                scan:           this.scanRepo.getById(scanId),
+                correlation_id: corrId || '',
+                message:        'Scan completed successfully.',
+                code:           ''
+            };
+
+        } catch (ex) {
+            if (scanId) this.scanRepo.setState(scanId, 'failed');
+            this.audit.record('scan_failed', { scan: scanId, error: ex.message }, corrId);
+            return {
+                success:        false,
+                status:         'failed',
+                scan:           null,
+                correlation_id: corrId || '',
+                message:        ex.message,
+                code:           ex.code || 'START_SCAN_ERROR'
+            };
+        }
+    },
+
+    sendToBacklog: function(findingId, corrId) {
+        try {
+            var finding = new GlideRecord('x_1961958_ai_readi_finding');
+            if (!finding.get(findingId)) {
+                return { success: false, message: 'Finding not found.', code: 'FINDING_NOT_FOUND' };
+            }
+
+            var severity  = (finding.getValue('severity') || '').toLowerCase();
+            var domain    = finding.getValue('domain')    || '';
+            var ruleId    = finding.getValue('rule_id')   || '';
+            var keyTable  = finding.getValue('key_table') || '';
+            var keyHash   = finding.getValue('key_object_hash') || '';
+
+            var cfg  = this.config.getConfig ? this.config.getConfig() : {};
+            var prefMap = {
+                critical: cfg.backlog_critical || 'problem',
+                high:     cfg.backlog_high     || 'story',
+                medium:   cfg.backlog_medium   || 'task',
+                low:      cfg.backlog_low      || 'task',
+                info:     cfg.backlog_info     || 'task'
+            };
+            var pref = (prefMap[severity] || 'task').toLowerCase();
+
+            var targetTable = 'task';
+            if (pref == 'problem') {
+                targetTable = 'problem';
+            } else if (pref == 'story') {
+                var storyGr = new GlideRecord('rm_story');
+                targetTable = storyGr.isValid() ? 'rm_story' : 'task';
+            }
+
+            var backlog = new GlideRecord(targetTable);
+            backlog.initialize();
+            if (backlog.isValidField('short_description'))
+                backlog.setValue('short_description', 'AI Readiness Finding - ' + domain + ' - ' + ruleId);
+            if (backlog.isValidField('description'))
+                backlog.setValue('description',
+                    'Finding: ' + finding.getUniqueValue() + '\n' +
+                    'Scan: '    + finding.getValue('scan') + '\n' +
+                    'Severity: '+ severity + '\n' +
+                    'Domain: '  + domain   + '\n' +
+                    'Rule ID: ' + ruleId   + '\n' +
+                    'Key Table: '+ keyTable + '\n' +
+                    'Key Hash: ' + keyHash);
+
+            var backlogId = backlog.insert();
+            if (!backlogId)
+                return { success: false, message: 'Backlog item could not be created.', code: 'BACKLOG_CREATE_FAILED' };
+
+            finding.setValue('status', 'resolved_pending_validation');
+            finding.update();
+
+            this.audit.record('finding_backlog_created', {
+                finding:      finding.getUniqueValue(),
+                backlog_table: targetTable,
+                backlog_sys_id: backlogId
+            }, corrId);
+
+            return { success: true, table: targetTable, sys_id: backlogId.toString(), message: 'Backlog item created.' };
+
+        } catch (ex) {
+            return { success: false, message: ex.message, code: 'SEND_TO_BACKLOG_ERROR' };
+        }
+    },
+
+    cancelScan: function(scanId, corrId) {
+        var scan = this.scanRepo.getById(scanId);
+        if (!scan) {
+            var e1 = new Error('Scan not found'); e1.code = 'NOT_FOUND'; e1.httpStatus = 404; throw e1;
+        }
+        if (['running','pending'].indexOf(scan.state) === -1) {
+            var e2 = new Error('Cannot cancel'); e2.code = 'NOT_CANCELABLE'; e2.httpStatus = 409; throw e2;
+        }
+        this.scanRepo.setState(scanId, 'canceled');
+        this.audit.record('scan_canceled', { scan: scanId }, corrId);
+        return { canceled: true };
+    },
+
+    onScheduleTick: function() {
+        return this.startScan('scheduled', null, gs.generateGUID());
+    },
+
+    type: 'Orchestrator'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:54</sys_created_on>
+        <sys_id>d3a0205f407743c48c188c7b69f27301</sys_id>
+        <sys_mod_count>17</sys_mod_count>
+        <sys_name>Orchestrator</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_d3a0205f407743c48c188c7b69f27301</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-02 05:18:49</sys_updated_on>
+    </sys_script_include>
+</record_update>

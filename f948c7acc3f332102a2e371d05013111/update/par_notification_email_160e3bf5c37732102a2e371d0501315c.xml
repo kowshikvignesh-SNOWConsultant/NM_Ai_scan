@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_notification_email">
+    <par_notification_email action="INSERT_OR_UPDATE">
+        <message><![CDATA[<p>test</p>]]></message>
+        <recipients/>
+        <subject>Test</subject>
+        <sys_class_name>par_notification_email</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-24 07:55:52</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_id>160e3bf5c37732102a2e371d0501315c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>par_notification_email_160e3bf5c37732102a2e371d0501315c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-24 07:55:52</sys_updated_on>
+    </par_notification_email>
+</record_update>

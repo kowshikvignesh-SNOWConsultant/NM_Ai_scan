@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="fa794f20c33732102a2e371d05013151" label="NowModernize Allowlist" max_length="40" name="x_1961958_ai_readi_allowlist" type="collection">
+        <element attributes="edge_encryption_enabled=true" label="Purpose" max_length="255" name="purpose" type="string"/>
+        <element attributes="encode_utf8=false" label="Added By" max_length="32" name="added_by" reference="sys_user" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" label="Added At" max_length="40" name="added_at" type="glide_date_time"/>
+        <element attributes="edge_encryption_enabled=true" label="URL" mandatory="true" max_length="500" name="url" type="string"/>
+        <index name="index">
+            <element name="added_by"/>
+        </index>
+    </element>
+</database>

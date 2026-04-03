@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[import { GlideRecord, GlideAggregate, GlideDateTime } from '@servicenow/glide';
+
+// KPIService (SI-16)
+var KPIService = Class.create();
+KPIService.prototype = {
+  initialize: function() {},
+
+  getBundle: function(windowDays) {
+    windowDays = parseInt(windowDays) || 30;
+    var cutoff = new GlideDateTime();
+    cutoff.addDaysUTC(-windowDays);
+
+    var ag = new GlideAggregate('x_1961958_ai_readi_scan');
+    ag.addQuery('state','completed');
+    ag.addQuery('started_at','>=',cutoff.getValue());
+    ag.addAggregate('COUNT'); ag.query();
+    var totalScans = ag.next()
+      ? parseInt(ag.getAggregate('COUNT')) : 0;
+
+    var og = new GlideAggregate('x_1961958_ai_readi_finding');
+    og.addQuery('status','IN','open,revalidated');
+    og.addAggregate('COUNT'); og.query();
+    var openFindings = og.next()
+      ? parseInt(og.getAggregate('COUNT')) : 0;
+
+    var cg = new GlideAggregate('x_1961958_ai_readi_finding');
+    cg.addQuery('status','IN','open,revalidated');
+    cg.addQuery('severity','critical');
+    cg.addAggregate('COUNT'); cg.query();
+    var critFindings = cg.next()
+      ? parseInt(cg.getAggregate('COUNT')) : 0;
+
+    var sg = new GlideRecord('x_1961958_ai_readi_scan');
+    sg.addQuery('state','completed');
+    sg.addQuery('started_at','>=',cutoff.getValue());
+    sg.query();
+    var sum = 0; var cnt = 0;
+    while (sg.next()) {
+      try {
+        var sc = JSON.parse(sg.getValue('scores') || '{}');
+        if (sc.overall !== undefined) { sum += sc.overall; cnt++; }
+      } catch(e) {}
+    }
+    var avgScore = cnt > 0
+      ? Math.round((sum / cnt) * 100) / 100 : 0;
+
+    var trendDelta = 0;
+    var lg = new GlideRecord('x_1961958_ai_readi_scan');
+    lg.addQuery('state','completed');
+    lg.orderByDesc('completed_at');
+    lg.setLimit(1); lg.query();
+    if (lg.next()) {
+      try {
+        var ls = JSON.parse(lg.getValue('scores') || '{}');
+        if (ls.trend) trendDelta = ls.trend.overall_delta || 0;
+      } catch(e) {}
+    }
+
+    return {
+      total_scans:       totalScans,
+      open_findings:     openFindings,
+      critical_findings: critFindings,
+      avg_score:         avgScore,
+      trend_delta:       trendDelta,
+      window_days:       windowDays
+    };
+  },
+
+  type: 'KPIService'
+};
+
+// HealthService (SI-17)
+var HealthService = Class.create();
+HealthService.prototype = {
+  initialize: function() {},
+
+  getInterfaces: function() {
+    var restMsg = true;
+    try {
+      var gr = new GlideRecord('sys_rest_message');
+      gr.setLimit(1); gr.query();
+    } catch(e) { restMsg = false; }
+    return {
+      glide_ajax:   true,
+      rest_message: restMsg,
+      mid_server:   false,
+      timestamp:    new GlideDateTime().getValue()
+    };
+  },
+
+  getStorage: function() {
+    var totalBytes = 0; var scanCount = 0;
+    var gr = new GlideRecord('x_1961958_ai_readi_scan');
+    gr.query();
+    while (gr.next()) {
+      var att  = new GlideSysAttachment();
+      var list = att.getAttachments(
+        'x_1961958_ai_readi_scan', gr.getUniqueValue());
+      while (list.next())
+        totalBytes += parseInt(list.getValue('size_bytes')) || 0;
+      scanCount++;
+    }
+    return {
+      total_bytes:        totalBytes,
+      per_scan_avg_bytes: scanCount > 0
+        ? Math.round(totalBytes / scanCount) : 0,
+      cap_bytes: 26214400
+    };
+  },
+
+  type: 'HealthService'
+};]]></content>
+        <external_source>false</external_source>
+        <path>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/kpi-service.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:53</sys_created_on>
+        <sys_id>b1afe879e9ef4356ad6c8ae579f7b452</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/kpi-service.js</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_module_b1afe879e9ef4356ad6c8ae579f7b452</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 07:06:53</sys_updated_on>
+    </sys_module>
+</record_update>

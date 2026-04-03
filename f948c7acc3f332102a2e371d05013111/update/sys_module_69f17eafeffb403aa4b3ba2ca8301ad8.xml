@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[import { GlideDateTime, gs } from '@servicenow/glide';
+
+// ScheduleManager (SI-18)
+var ScheduleManager = Class.create();
+ScheduleManager.prototype = {
+  initialize: function() {},
+
+  validate: function(cron, timezone, blackouts) {
+    var errors = [];
+    if (!cron)     errors.push('cron is required');
+    if (!timezone) errors.push('timezone is required');
+    return { valid: errors.length === 0, errors: errors };
+  },
+
+  nextRuns: function(windowDays) {
+    windowDays = parseInt(windowDays) || 30;
+    var runs = [];
+    for (var i = 1; i <= Math.min(windowDays, 10); i++) {
+      var next = new GlideDateTime();
+      next.addDaysUTC(i);
+      runs.push(next.getDate() + ' 03:30:00');
+    }
+    return runs;
+  },
+
+  type: 'ScheduleManager'
+};
+
+// RuleCatalogService (SI-19)
+var RuleCatalogService = Class.create();
+RuleCatalogService.prototype = {
+  initialize: function() {},
+
+  listRules: function() {
+    return [
+      { rule_id:'PERF_001', domain:'Performance',
+        name:'Slow Business Rules', severity:'high',
+        description:'Business rules avg execution > 500ms',
+        thresholds:{ warn_ms:500, critical_ms:2000 }, heavy:false },
+      { rule_id:'PERF_002', domain:'Performance',
+        name:'Large Table Row Count', severity:'medium',
+        description:'Tables exceeding 1M rows without archiving',
+        thresholds:{ warn_rows:500000, critical_rows:1000000 }, heavy:true },
+      { rule_id:'TD_001', domain:'TechnicalDebt',
+        name:'Skipped Upgrade Scripts', severity:'high',
+        description:'Upgrade scripts marked skipped',
+        thresholds:{}, heavy:false },
+      { rule_id:'TD_002', domain:'TechnicalDebt',
+        name:'Deprecated API Usage', severity:'medium',
+        description:'Script Includes using deprecated APIs',
+        thresholds:{}, heavy:true },
+      { rule_id:'SEC_001', domain:'Security',
+        name:'ACL Gaps on Custom Tables', severity:'critical',
+        description:'Custom tables without explicit ACLs',
+        thresholds:{}, heavy:false },
+      { rule_id:'SEC_002', domain:'Security',
+        name:'Inactive Admin Accounts', severity:'high',
+        description:'Admin users inactive > 90 days',
+        thresholds:{ inactive_days:90 }, heavy:false },
+      { rule_id:'INT_001', domain:'Integrations',
+        name:'Failed REST Messages', severity:'high',
+        description:'REST messages error rate > 5%',
+        thresholds:{ error_rate_pct:5 }, heavy:false },
+      { rule_id:'ADO_001', domain:'Adoption',
+        name:'Low Module Usage', severity:'low',
+        description:'Licensed modules < 10% active users',
+        thresholds:{ usage_pct:10 }, heavy:false }
+    ];
+  },
+
+  updateThresholds: function(ruleId, thresholds) {
+    var rules = this.listRules();
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i].rule_id === ruleId) {
+        for (var k in thresholds)
+          if (thresholds.hasOwnProperty(k))
+            rules[i].thresholds[k] = thresholds[k];
+        return { rule_id: ruleId, thresholds: rules[i].thresholds };
+      }
+    }
+    var e = new Error('Rule not found');
+    e.code = 'NOT_FOUND'; e.httpStatus = 404; throw e;
+  },
+
+  type: 'RuleCatalogService'
+};
+
+// RulePackManager (SI-20)
+var RulePackManager = Class.create();
+RulePackManager.prototype = {
+  initialize: function() {
+    this.audit  = new x_1961958_ai_readi.AuditService();
+    this.config = new x_1961958_ai_readi.ConfigService();
+  },
+
+  load: function(version, checksum, payload, corrId) {
+    if (!version || !checksum || !payload) {
+      var e = new Error('version, checksum, payload required');
+      e.code = 'MISSING_FIELD'; e.httpStatus = 400; throw e;
+    }
+    gs.setProperty(
+      'x_1961958_ai_readi.rulepack.' + version,
+      JSON.stringify({ version: version, checksum: checksum,
+        status: 'inactive',
+        loaded_at: new GlideDateTime().getValue() }));
+    this.audit.record('rulepack_load', { version: version }, corrId);
+    return { loaded_version: version };
+  },
+
+  activate: function(version, corrId) {
+    var p = gs.getProperty(
+      'x_1961958_ai_readi.rulepack.' + version);
+    if (!p) {
+      var e = new Error('Pack not found');
+      e.code = 'NOT_FOUND'; e.httpStatus = 404; throw e;
+    }
+    var pack = JSON.parse(p);
+    pack.status = 'active';
+    gs.setProperty(
+      'x_1961958_ai_readi.rulepack.' + version,
+      JSON.stringify(pack));
+    this.config.patchConfig({ rule_pack_version: version });
+    this.audit.record('rulepack_activate', { version: version }, corrId);
+    return { active_version: version };
+  },
+
+  rollback: function(version, corrId) {
+    var p = gs.getProperty(
+      'x_1961958_ai_readi.rulepack.' + version);
+    if (!p) {
+      var e = new Error('Pack not found');
+      e.code = 'NOT_FOUND'; e.httpStatus = 404; throw e;
+    }
+    this.config.patchConfig({ rule_pack_version: version });
+    this.audit.record('rulepack_rollback',
+      { rolled_back_to: version }, corrId);
+    return { rolled_back_to: version };
+  },
+
+  list: function() {
+    return [];
+  },
+
+  type: 'RulePackManager'
+};]]></content>
+        <external_source>false</external_source>
+        <path>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/schedule-manager.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:53</sys_created_on>
+        <sys_id>69f17eafeffb403aa4b3ba2ca8301ad8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/schedule-manager.js</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_module_69f17eafeffb403aa4b3ba2ca8301ad8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 07:06:53</sys_updated_on>
+    </sys_module>
+</record_update>

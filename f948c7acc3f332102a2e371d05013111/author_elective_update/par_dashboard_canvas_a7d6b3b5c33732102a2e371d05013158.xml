@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_canvas">
+    <par_dashboard_canvas action="DELETE">
+        <dashboard display_value="AI Readiness Scan">a7d6b3b5c33732102a2e371d0501313e</dashboard>
+        <dashboard_tab/>
+        <layout>[]</layout>
+        <sys_class_name>par_dashboard_canvas</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-24 07:24:33</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>a7d6b3b5c33732102a2e371d05013158</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>par_dashboard_canvas_a7d6b3b5c33732102a2e371d05013158</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-24 07:24:33</sys_updated_on>
+    </par_dashboard_canvas>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</application>
+        <file_path/>
+        <instance_id>d5191ce91b6ef5d86a85eb9b2d4bcb1e</instance_id>
+        <instance_name>dev213236</instance_name>
+        <name>par_dashboard_canvas_a7d6b3b5c33732102a2e371d05013158</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_canvas"><par_dashboard_canvas action="INSERT_OR_UPDATE"><dashboard display_value="AI Readiness Scan">a7d6b3b5c33732102a2e371d0501313e</dashboard><dashboard_tab/><layout>[]</layout><sys_class_name>par_dashboard_canvas</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-03-24 07:24:33</sys_created_on><sys_domain>global</sys_domain><sys_domain_path>/</sys_domain_path><sys_id>a7d6b3b5c33732102a2e371d05013158</sys_id><sys_mod_count>0</sys_mod_count><sys_name/><sys_overrides/><sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package><sys_policy/><sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope><sys_update_name>par_dashboard_canvas_a7d6b3b5c33732102a2e371d05013158</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-03-24 07:24:33</sys_updated_on></par_dashboard_canvas></record_update>]]></payload>
+        <payload_hash>573786311</payload_hash>
+        <record_name/>
+        <reverted_from/>
+        <source>f948c7acc3f332102a2e371d05013114</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-24 07:24:33</sys_created_on>
+        <sys_id>6bd6b3b5c33732102a2e371d0501315c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>19d1ebb21850000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-24 07:24:33</sys_updated_on>
+        <type>PAR Dashboard Page Canvas</type>
+        <update_guid>2bd6b3b514373210db790c66e737235b</update_guid>
+        <update_guid_history>2bd6b3b514373210db790c66e737235b:573786311</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="">a25bbb31c37732102a2e371d0501319c</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-24 07:44:09</sys_created_on>
+        <sys_db_object display_value="" name="par_dashboard_canvas">par_dashboard_canvas</sys_db_object>
+        <sys_id>2a9f2f466ebb4f66bad42a264edef084</sys_id>
+        <sys_metadata>a7d6b3b5c33732102a2e371d05013158</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_scope_delete display_value="">78f3eb201ced4a2ca6d2927e1b19fcc4</sys_scope_delete>
+        <sys_update_name>par_dashboard_canvas_a7d6b3b5c33732102a2e371d05013158</sys_update_name>
+        <sys_update_version display_value="par_dashboard_canvas_a7d6b3b5c33732102a2e371d05013158">6bd6b3b5c33732102a2e371d0501315c</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-24 07:44:09</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.AIGovernance</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>AIGovernance</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var AIGovernance = Class.create();
+AIGovernance.prototype = {
+  initialize: function() {
+    this.config  = new x_1961958_ai_readi.ConfigService();
+    this.audit   = new x_1961958_ai_readi.AuditService();
+  },
+
+  setMode: function(mode, approvalArtifact, region, corrId) {
+    var valid = ['off','redacted','full'];
+    if (valid.indexOf(mode) === -1) {
+      var e = new Error('Invalid AI mode: ' + mode);
+      e.code = 'MISSING_FIELD'; e.httpStatus = 400; throw e;
+    }
+    if (mode === 'full' && !approvalArtifact) {
+      var e2 = new Error('AI mode full requires an approval artifact.');
+      e2.code = 'APPROVAL_REQUIRED'; e2.httpStatus = 412; throw e2;
+    }
+    this.config.patchConfig({ flag_ai_mode: mode });
+    this.audit.record('feature_toggle',
+      { flag: 'ai_mode', mode: mode, region: region || '' }, corrId);
+    return { mode: mode };
+  },
+
+  type: 'AIGovernance'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:54</sys_created_on>
+        <sys_id>406f186252d548fc8804972c41ef707d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>AIGovernance</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_406f186252d548fc8804972c41ef707d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 07:06:54</sys_updated_on>
+    </sys_script_include>
+</record_update>

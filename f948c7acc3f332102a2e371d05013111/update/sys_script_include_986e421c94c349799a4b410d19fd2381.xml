@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.BacklogService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>BacklogService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var BacklogService = Class.create();
+BacklogService.prototype = {
+
+  initialize: function() {},
+
+  createOrUpdateForFinding: function(findingId, force) {
+
+    var f = new GlideRecord('x_1961958_ai_readi_finding');
+    if (!f.get(findingId)) {
+      throw new Error('Finding not found');
+    }
+
+    var table = 'task';
+    if (f.severity == 'critical') table = 'problem';
+
+    // prevent duplicate
+    var existing = new GlideRecord(table);
+    existing.addQuery('short_description', 'CONTAINS', f.sys_id);
+    existing.query();
+    if (existing.next() && !force) {
+      return { sys_id: existing.sys_id.toString(), status: 'exists' };
+    }
+
+    var grTask = new GlideRecord(table);
+    grTask.initialize();
+    grTask.short_description = 'AI Finding: ' + f.rule_id + ' [' + f.sys_id + ']';
+    grTask.description = 'Auto-created from AI Readiness Scan\n\nRule: ' + f.rule_id +
+                         '\nSeverity: ' + f.severity +
+                         '\nFinding: ' + f.sys_id;
+    var id = grTask.insert();
+
+    return { sys_id: id.toString(), status: 'created', table: table };
+  },
+
+  type: 'BacklogService'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:54</sys_created_on>
+        <sys_id>986e421c94c349799a4b410d19fd2381</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>BacklogService</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_986e421c94c349799a4b410d19fd2381</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-25 09:14:58</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.ScanRepository</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>ScanRepository</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[// Remaining Script Include files (8 through 22)
+
+// ScanRepository (SI-08)
+var ScanRepository = Class.create();
+ScanRepository.prototype = {
+  initialize: function() {},
+
+  createRunning: function(reason, domainSet) {
+    var gr = new GlideRecord('x_1961958_ai_readi_scan');
+    gr.initialize();
+    gr.setValue('state',      'running');
+    gr.setValue('reason',     reason || 'manual');
+    gr.setValue('domain_set', JSON.stringify(domainSet || []));
+    gr.setValue('started_at', new GlideDateTime().getValue());
+	gr.setValue('requested_by', gs.getUserID());
+    return gr.insert();
+  },
+
+  getById: function(scanId) {
+    var gr = new GlideRecord('x_1961958_ai_readi_scan');
+    if (!gr.get(scanId)) return null;
+    return this._toDTO(gr);
+  },
+
+  list: function(filters) {
+    var results = [];
+    var gr = new GlideRecord('x_1961958_ai_readi_scan');
+    gr.orderByDesc('started_at');
+    if (filters && filters.state)
+      gr.addQuery('state', filters.state);
+    gr.query();
+    while (gr.next()) results.push(this._toDTO(gr));
+    return results;
+  },
+
+  setState: function(scanId, state, extra) {
+    var gr = new GlideRecord('x_1961958_ai_readi_scan');
+    if (!gr.get(scanId)) return false;
+    gr.setValue('state', state);
+    if (['completed','failed','canceled','partial'].indexOf(state) > -1)
+      gr.setValue('completed_at', new GlideDateTime().getValue());
+    if (extra) {
+      if (extra.scores)
+        gr.setValue('scores', JSON.stringify(extra.scores));
+      if (extra.financials)
+        gr.setValue('financials', JSON.stringify(extra.financials));
+      if (extra.guardrail_flags)
+        gr.setValue('guardrail_flags',
+          JSON.stringify(extra.guardrail_flags));
+    }
+    gr.update();
+    return true;
+  },
+
+  _toDTO: function(gr) {
+    return {
+      sys_id:            gr.getUniqueValue(),
+      state:             gr.getValue('state'),
+      reason:            gr.getValue('reason'),
+      domain_set:        this._parse(gr.getValue('domain_set'), []),
+      started_at:        gr.getValue('started_at'),
+      completed_at:      gr.getValue('completed_at'),
+      scores:            this._parse(gr.getValue('scores'), null),
+      financials:        this._parse(gr.getValue('financials'), null),
+      guardrail_flags:   this._parse(gr.getValue('guardrail_flags'), []),
+      rule_pack_version: gr.getValue('rule_pack_version'),
+      weights_snapshot:  this._parse(gr.getValue('weights_snapshot'), {})
+    };
+  },
+
+  _parse: function(str, fallback) {
+    try { return JSON.parse(str || ''); } catch(e) { return fallback; }
+  },
+
+  type: 'ScanRepository'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:54</sys_created_on>
+        <sys_id>4485a469067a4c69aa7dda828f978c72</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>ScanRepository</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_4485a469067a4c69aa7dda828f978c72</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-01 18:32:52</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_canvas">
+    <par_dashboard_canvas action="INSERT_OR_UPDATE">
+        <dashboard display_value="Ai Readiness scan">4d5c33f1c37732102a2e371d05013112</dashboard>
+        <dashboard_tab/>
+        <layout>[{"sys_id":"1e38da2ac3b732102a2e371d050131f2","x":1,"y":0,"w":12,"h":6,"component_id":"ba8b5fa922351c2027c524c91a134bf2","component_props":"{\"groupConfiguration\":{\"filterId\":\"group-mn77ipp5\",\"showLabel\":true,\"label\":\"Filters\",\"layout\":\"horizontal\",\"spacing\":\"s\",\"showSelectedValuesInPill\":true,\"showBorder\":true,\"showRoundCorners\":false,\"bare\":false,\"showApply\":true,\"showClear\":true,\"showReset\":false,\"combineActions\":false,\"showSeparator\":true,\"filterMaxWidth\":300,\"cascadeScope\":\"group-mn77ipp5\",\"filters\":[{\"filterName\":\"Filter\",\"filterId\":\"mn77ipp5\",\"dateFilterView\":\"calendar-reldates\",\"defaultSelectedDateRange\":{\"range\":\"\"},\"defaultSelectedItems\":[],\"filterConfigurations\":[],\"filterComponentType\":\"singleselect\",\"updated\":\"1774525888157\",\"datasource\":{\"type\":\"table\",\"payload\":{\"field\":\"state\",\"table\":\"x_1961958_ai_readi_scan\",\"primaryKey\":\"sys_id\"}},\"targets\":[{\"type\":\"table\",\"payload\":{\"field\":\"status\",\"table\":\"x_1961958_ai_readi_finding\",\"primaryKey\":\"sys_id\"}}]},{\"filterName\":\"Filter\",\"filterId\":\"mn77iubt\",\"dateFilterView\":\"calendar-reldates\",\"defaultSelectedDateRange\":{\"range\":\"\"},\"defaultSelectedItems\":[],\"filterConfigurations\":[],\"filterComponentType\":\"multiselect\",\"updated\":\"1774513572685\",\"datasource\":{\"type\":\"table\",\"payload\":{\"field\":\"state\",\"table\":\"x_1961958_ai_readi_scan\",\"primaryKey\":\"sys_id\"}},\"targets\":[{\"type\":\"table\",\"payload\":{\"field\":\"state\",\"table\":\"x_1961958_ai_readi_scan\",\"primaryKey\":\"sys_id\"}}]}],\"isDashboard\":false,\"key\":1774525888158},\"filterConfigurations\":\"@state.parFilters\",\"isDashboard\":true,\"filterComponentType\":\"singleselect\",\"datasource\":{\"type\":\"table\",\"payload\":{\"field\":\"state\",\"table\":\"x_1961958_ai_readi_scan\",\"primaryKey\":\"sys_id\"}},\"targets\":[{\"type\":\"table\",\"payload\":{\"field\":\"status\",\"table\":\"x_1961958_ai_readi_finding\",\"primaryKey\":\"sys_id\"}}]}","can_edit":true},{"sys_id":"8943166ec37732102a2e371d0501316c","x":16,"y":0,"w":14,"h":5,"component_id":"1f6e0643eca7a637e36bd7833549ec9e","component_props":"{\"variant\":\"header-hero\",\"label\":\"AI Readiness Dashboard\",\"wontWrap\":false,\"hasNoMargin\":true,\"level\":\"6\",\"align\":\"center\"}","can_edit":true}]</layout>
+        <sys_class_name>par_dashboard_canvas</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-24 07:48:25</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>cd5c73f1c37732102a2e371d05013165</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>par_dashboard_canvas_cd5c73f1c37732102a2e371d05013165</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-26 11:51:31</sys_updated_on>
+    </par_dashboard_canvas>
+</record_update>

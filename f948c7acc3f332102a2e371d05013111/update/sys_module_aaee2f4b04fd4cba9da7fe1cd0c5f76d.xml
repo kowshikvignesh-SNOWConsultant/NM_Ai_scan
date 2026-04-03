@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[import { GlideRecord, GlideDateTime } from '@servicenow/glide';
+
+var ConfigService = Class.create();
+ConfigService.prototype = {
+  initialize: function() {},
+
+  getConfig: function() {
+    var gr = new GlideRecord('x_1961958_ai_readi_config');
+    gr.setLimit(1);
+    gr.query();
+    if (!gr.next()) return null;
+    return this._toDTO(gr);
+  },
+
+  patchConfig: function(partial) {
+    var gr = new GlideRecord('x_1961958_ai_readi_config');
+    gr.setLimit(1);
+    gr.query();
+    if (!gr.next()) return null;
+    var allowed = [
+      'domains','weights','schedule_cron','schedule_timezone',
+      'blackout_windows','retention_max_scans','retention_max_age_days',
+      'financial_currency','financial_downtime_low',
+      'financial_downtime_likely','financial_downtime_high',
+      'flag_email','flag_ai_mode','flag_telemetry',
+      'backlog_critical','backlog_high','backlog_medium',
+      'backlog_low','backlog_info','pending_scan'
+    ];
+    for (var key in partial) {
+      if (partial.hasOwnProperty(key) && allowed.indexOf(key) > -1) {
+        var val = partial[key];
+        if (typeof val === 'object') val = JSON.stringify(val);
+        gr.setValue(key, val);
+      }
+    }
+    gr.update();
+    return this._toDTO(gr);
+  },
+
+  _toDTO: function(gr) {
+    return {
+      sys_id: gr.getUniqueValue(),
+      domains: this._parse(gr.getValue('domains'), []),
+      weights: this._parse(gr.getValue('weights'), {}),
+      schedule: {
+        cron:     gr.getValue('schedule_cron'),
+        timezone: gr.getValue('schedule_timezone')
+      },
+      blackout_windows: this._parse(gr.getValue('blackout_windows'), []),
+      retention: {
+        max_scans:    parseInt(gr.getValue('retention_max_scans'))    || 10,
+        max_age_days: parseInt(gr.getValue('retention_max_age_days')) || 90
+      },
+      financial_defaults: {
+        currency: gr.getValue('financial_currency') || 'USD',
+        downtime_costs: {
+          low:    parseFloat(gr.getValue('financial_downtime_low'))    || 0,
+          likely: parseFloat(gr.getValue('financial_downtime_likely')) || 0,
+          high:   parseFloat(gr.getValue('financial_downtime_high'))   || 0
+        }
+      },
+      feature_flags: {
+        email:     gr.getValue('flag_email')     === '1',
+        ai_mode:   gr.getValue('flag_ai_mode')   || 'off',
+        telemetry: gr.getValue('flag_telemetry') === '1'
+      },
+      backlog_mappings: {
+        critical: gr.getValue('backlog_critical') || 'problem',
+        high:     gr.getValue('backlog_high')     || 'story',
+        medium:   gr.getValue('backlog_medium')   || 'task',
+        low:      gr.getValue('backlog_low')      || 'task',
+        info:     gr.getValue('backlog_info')     || 'task'
+      },
+      pending_scan: gr.getValue('pending_scan') === '1'
+    };
+  },
+
+  _parse: function(str, fallback) {
+    try { return JSON.parse(str || ''); } catch(e) { return fallback; }
+  },
+
+  type: 'ConfigService'
+};]]></content>
+        <external_source>false</external_source>
+        <path>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/config-service.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:53</sys_created_on>
+        <sys_id>aaee2f4b04fd4cba9da7fe1cd0c5f76d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/config-service.js</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_module_aaee2f4b04fd4cba9da7fe1cd0c5f76d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 07:06:53</sys_updated_on>
+    </sys_module>
+</record_update>

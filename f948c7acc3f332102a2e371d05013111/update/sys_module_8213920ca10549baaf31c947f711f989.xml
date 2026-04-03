@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[import { gs } from '@servicenow/glide';
+
+var EnvelopeHelper = Class.create();
+EnvelopeHelper.prototype = {
+  initialize: function() {},
+
+  successEnvelope: function(result, corrId) {
+    return {
+      success: true,
+      result: result,
+      correlation_id: corrId || this.nextCorrelationId()
+    };
+  },
+
+  errorEnvelope: function(code, message, details, corrId) {
+    return {
+      success: false,
+      error: { code: code, message: message, details: details || null },
+      correlation_id: corrId || this.nextCorrelationId()
+    };
+  },
+
+  nextCorrelationId: function() {
+    return gs.generateGUID();
+  },
+
+  type: 'EnvelopeHelper'
+};]]></content>
+        <external_source>false</external_source>
+        <path>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/envelope-helper.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:53</sys_created_on>
+        <sys_id>8213920ca10549baaf31c947f711f989</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/envelope-helper.js</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_module_8213920ca10549baaf31c947f711f989</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 07:06:53</sys_updated_on>
+    </sys_module>
+</record_update>

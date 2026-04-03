@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.FindingRepository</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>FindingRepository</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+// Complete collection of remaining Script Includes
+
+// FindingRepository (SI-09)
+var FindingRepository = Class.create();
+FindingRepository.prototype = {
+  initialize: function() {
+    this.guardrail = new x_1961958_ai_readi.GuardrailManager();
+  },
+
+  upsertByStableKey: function(scanId, domain, ruleId,
+      keyTable, keyCategory, keyObjectHash, data) {
+    var prior = new GlideRecord('x_1961958_ai_readi_finding');
+    prior.addQuery('key_table',       keyTable);
+    prior.addQuery('key_category',    keyCategory);
+    prior.addQuery('key_object_hash', keyObjectHash);
+    prior.addQuery('domain',          domain);
+    prior.addQuery('rule_id',         ruleId);
+    prior.addQuery('status',          'IN', 'open,revalidated');
+    prior.orderByDesc('first_seen');
+    prior.setLimit(1);
+    prior.query();
+
+    var finding = this.guardrail.enforce(data || {});
+
+    if (prior.next()) {
+      prior.setValue('status',   'revalidated');
+      prior.setValue('last_seen', new GlideDateTime().getValue());
+      prior.setValue('scan',      scanId);
+      prior.setValue('recurrence_count',
+        (parseInt(prior.getValue('recurrence_count')) || 1) + 1);
+      if (finding.evidence_refs)
+        prior.setValue('evidence_refs',
+          JSON.stringify(finding.evidence_refs));
+      if (finding.financial_low    !== undefined)
+        prior.setValue('financial_low',    finding.financial_low);
+      if (finding.financial_likely !== undefined)
+        prior.setValue('financial_likely', finding.financial_likely);
+      if (finding.financial_high   !== undefined)
+        prior.setValue('financial_high',   finding.financial_high);
+      prior.update();
+      return this._toDTO(prior);
+    } else {
+      var gr = new GlideRecord('x_1961958_ai_readi_finding');
+      gr.initialize();
+      gr.setValue('scan',             scanId);
+      gr.setValue('domain',           domain);
+      gr.setValue('rule_id',          ruleId);
+      gr.setValue('severity',         finding.severity    || 'info');
+      gr.setValue('status',           'open');
+      gr.setValue('key_table',        keyTable);
+      gr.setValue('key_category',     keyCategory);
+      gr.setValue('key_object_hash',  keyObjectHash);
+      gr.setValue('evidence_refs',
+        JSON.stringify(finding.evidence_refs || []));
+      gr.setValue('financial_low',    finding.financial_low    || 0);
+      gr.setValue('financial_likely', finding.financial_likely || 0);
+      gr.setValue('financial_high',   finding.financial_high   || 0);
+      gr.setValue('last_seen',        new GlideDateTime().getValue());
+      gr.setValue('recurrence_count', 1);
+      gr.setValue('domain_tags',
+        JSON.stringify(finding.domain_tags || []));
+      gr.insert();
+      return this._toDTO(gr);
+    }
+  },
+
+  getByScan: function(scanId) {
+    var results = [];
+    var gr = new GlideRecord('x_1961958_ai_readi_finding');
+    gr.addQuery('scan', scanId);
+    gr.orderBy('severity');
+    gr.query();
+    while (gr.next()) results.push(this._toDTO(gr));
+    return results;
+  },
+
+  getById: function(findingId) {
+    var gr = new GlideRecord('x_1961958_ai_readi_finding');
+    if (!gr.get(findingId)) return null;
+    return this._toDTO(gr);
+  },
+
+  updateStatus: function(findingId, newStatus) {
+    var allowed = {
+      'open':                        ['revalidated','resolved_pending_validation'],
+      'revalidated':                 ['resolved_pending_validation'],
+      'resolved_pending_validation': ['resolved','open']
+    };
+    var gr = new GlideRecord('x_1961958_ai_readi_finding');
+    if (!gr.get(findingId)) {
+      var e1 = new Error('Finding not found');
+      e1.code = 'NOT_FOUND'; e1.httpStatus = 404; throw e1;
+    }
+    var current = gr.getValue('status');
+    if (!allowed[current] ||
+         allowed[current].indexOf(newStatus) === -1) {
+      var e2 = new Error('Invalid transition: ' + current + ' → ' + newStatus);
+      e2.code = 'INVALID_TRANSITION'; e2.httpStatus = 409; throw e2;
+    }
+    gr.setValue('status', newStatus);
+    gr.update();
+    return this._toDTO(gr);
+  },
+
+  _toDTO: function(gr) {
+    return {
+      sys_id:           gr.getUniqueValue(),
+      scan:             gr.getValue('scan'),
+      domain:           gr.getValue('domain'),
+      rule_id:          gr.getValue('rule_id'),
+      severity:         gr.getValue('severity'),
+      status:           gr.getValue('status'),
+      key_table:        gr.getValue('key_table'),
+      key_category:     gr.getValue('key_category'),
+      key_object_hash:  gr.getValue('key_object_hash'),
+      evidence_refs:    this._parse(gr.getValue('evidence_refs'), []),
+      financial_low:    parseFloat(gr.getValue('financial_low'))    || 0,
+      financial_likely: parseFloat(gr.getValue('financial_likely')) || 0,
+      financial_high:   parseFloat(gr.getValue('financial_high'))   || 0,
+      first_seen:       gr.getValue('first_seen'),
+      last_seen:        gr.getValue('last_seen'),
+      recurrence_count: parseInt(gr.getValue('recurrence_count'))   || 1,
+      domain_tags:      this._parse(gr.getValue('domain_tags'), [])
+    };
+  },
+
+  _parse: function(str, fallback) {
+    try { return JSON.parse(str || ''); } catch(e) { return fallback; }
+  },
+
+  type: 'FindingRepository'
+};
+
+// TrendSmoother (SI-10)
+var TrendSmoother = Class.create();
+TrendSmoother.prototype = {
+  WINDOW: 10,
+  initialize: function() {},
+
+  smooth: function(currentOverall, currentPerDomain) {
+    var gr = new GlideRecord('x_1961958_ai_readi_scan');
+    gr.addQuery('state', 'completed');
+    gr.orderByDesc('completed_at');
+    gr.setLimit(2);
+    gr.query();
+
+    var priorOverall = null;
+    var priorPerDomain = {};
+    var count = 0;
+    while (gr.next()) {
+      count++;
+      if (count === 1) continue;
+      try {
+        var sc = JSON.parse(gr.getValue('scores') || '{}');
+        priorOverall   = sc.overall    || null;
+        priorPerDomain = sc.per_domain || {};
+      } catch(e) {}
+    }
+
+    var overallDelta = (priorOverall !== null)
+      ? Math.round((currentOverall - priorOverall) * 100) / 100 : 0;
+
+    var perDomainDelta = {};
+    for (var d in currentPerDomain) {
+      perDomainDelta[d] = (priorPerDomain[d] !== undefined)
+        ? Math.round((currentPerDomain[d] - priorPerDomain[d]) * 100) / 100
+        : 0;
+    }
+    return { overall_delta: overallDelta, per_domain: perDomainDelta };
+  },
+
+  type: 'TrendSmoother'
+};
+
+// ScoreService (SI-11)
+var ScoreService = Class.create();
+ScoreService.prototype = {
+  initialize: function() {
+    this.smoother = new x_1961958_ai_readi.TrendSmoother();
+    this.config   = new x_1961958_ai_readi.ConfigService();
+  },
+
+  computeScores: function(scanId) {
+    var cfg     = this.config.getConfig();
+    var weights = cfg ? cfg.weights : {};
+    var sevW    = { critical:40, high:20, medium:10, low:5, info:1 };
+
+    var domainPenalties = {};
+    var gr = new GlideRecord('x_1961958_ai_readi_finding');
+    gr.addQuery('scan',   scanId);
+    gr.addQuery('status', 'IN', 'open,revalidated');
+    gr.query();
+    while (gr.next()) {
+      var d   = gr.getValue('domain');
+      var sev = gr.getValue('severity');
+      domainPenalties[d] = (domainPenalties[d] || 0) + (sevW[sev] || 0);
+    }
+
+    var perDomain = {};
+    var domains   = cfg ? cfg.domains : Object.keys(domainPenalties);
+    for (var i = 0; i < domains.length; i++) {
+      var dn = domains[i];
+      perDomain[dn] = Math.max(0, Math.min(100,
+        100 - (domainPenalties[dn] || 0)));
+    }
+
+    var overall = 0; var totalW = 0;
+    for (var d2 in perDomain) {
+      var w = weights[d2] ? parseFloat(weights[d2]) : 0.2;
+      overall += perDomain[d2] * w;
+      totalW  += w;
+    }
+    if (totalW > 0) overall = overall / totalW;
+    overall = Math.round(overall * 100) / 100;
+
+    var totalPen = 0;
+    for (var d3 in domainPenalties) totalPen += domainPenalties[d3];
+
+    var trend = this.smoother.smooth(overall, perDomain);
+    var scoreCard = {
+      overall: overall, per_domain: perDomain,
+      penalties: totalPen, trend: trend
+    };
+
+    var sg = new GlideRecord('x_1961958_ai_readi_scan');
+    if (sg.get(scanId)) {
+      sg.setValue('scores', JSON.stringify(scoreCard));
+      sg.update();
+    }
+    return scoreCard;
+  },
+
+  type: 'ScoreService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:54</sys_created_on>
+        <sys_id>e356a814f275477bbad18f1904945c52</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>FindingRepository</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_e356a814f275477bbad18f1904945c52</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 09:50:13</sys_updated_on>
+    </sys_script_include>
+</record_update>

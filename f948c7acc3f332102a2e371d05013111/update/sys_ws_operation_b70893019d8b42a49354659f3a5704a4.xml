@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_operation">
+    <sys_ws_operation action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <consumes>application/json,application/xml,text/xml</consumes>
+        <consumes_customized>false</consumes_customized>
+        <default_operation_uri/>
+        <enforce_acl>cf9d01d3e73003009d6247e603f6a990</enforce_acl>
+        <http_method>GET</http_method>
+        <name>Download Report</name>
+        <operation_script><![CDATA[var env = new x_1961958_ai_readi.EnvelopeHelper();
+var corr = env.nextCorrelationId();
+try {
+  var gr = new GlideRecord("x_1961958_ai_readi_report");
+  if (!gr.get(request.pathParams.id)) {
+    response.setStatus(404);
+    response.setBody(env.errorEnvelope("NOT_FOUND","Report not found",null,corr));
+  } else {
+    var attId = gr.getValue("attachment_sys_id");
+    response.setStatus(200);
+    response.setBody(env.successEnvelope({ attachment_url: "/sys_attachment.do?sys_id=" + attId, attachment_sys_id: attId }, corr));
+  }
+} catch(e) {
+  response.setStatus(500);
+  response.setBody(env.errorEnvelope("INTERNAL_ERROR", e.message, null, corr));
+}]]></operation_script>
+        <operation_uri>/api/x_1961958_ai_readi/x_1961958_ai_readi/reports/{id}/download</operation_uri>
+        <produces>application/json,application/xml,text/xml</produces>
+        <produces_customized>false</produces_customized>
+        <relative_path>/reports/{id}/download</relative_path>
+        <request_example/>
+        <requires_acl_authorization>true</requires_acl_authorization>
+        <requires_authentication>true</requires_authentication>
+        <requires_snc_internal_role>true</requires_snc_internal_role>
+        <short_description/>
+        <sys_class_name>sys_ws_operation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:10:39</sys_created_on>
+        <sys_id>b70893019d8b42a49354659f3a5704a4</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Download Report</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_ws_operation_b70893019d8b42a49354659f3a5704a4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-23 05:45:07</sys_updated_on>
+        <web_service_definition display_value="AI Readiness v1">41e8b6160f6b42feb8277b4566012858</web_service_definition>
+        <web_service_version/>
+    </sys_ws_operation>
+</record_update>

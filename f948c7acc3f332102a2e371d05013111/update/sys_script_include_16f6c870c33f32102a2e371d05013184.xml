@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.ReportService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>ReportService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ReportService = Class.create();
+ReportService.prototype = {
+    initialize: function() {},
+
+    generateReport: function(scanSysId, reportType) {
+        try {
+            if (!scanSysId)
+                return { success: false, code: 'SCAN_ID_MISSING', message: 'Scan sys_id is required' };
+
+            reportType = reportType || 'executive';
+
+            var grScan = new GlideRecord('x_1961958_ai_readi_scan');
+            if (!grScan.get(scanSysId))
+                return { success: false, code: 'SCAN_NOT_FOUND', message: 'Scan record not found' };
+
+            var scores     = {};
+            var financials = {};
+            var domainSet  = [];
+            try { scores     = JSON.parse(grScan.getValue('scores')     || '{}'); } catch(e){}
+            try { financials = JSON.parse(grScan.getValue('financials') || '{}'); } catch(e){}
+            try { domainSet  = JSON.parse(grScan.getValue('domain_set') || '[]'); } catch(e){}
+
+            var grReport = new GlideRecord('x_1961958_ai_readi_report');
+            grReport.initialize();
+            grReport.setValue('scan',       scanSysId);
+            grReport.setValue('type',       reportType);
+            grReport.setValue('renderer',   'html');
+            if (grReport.isValidField('created_at'))
+                grReport.setValue('created_at', new GlideDateTime());
+
+            var reportSysId = grReport.insert();
+            if (!reportSysId)
+                return { success: false, code: 'REPORT_INSERT_FAILED', message: 'Failed to create report record' };
+
+            if (!grReport.get(reportSysId))
+                return { success: false, code: 'REPORT_FETCH_FAILED', message: 'Report record could not be reloaded' };
+
+            // Build enriched HTML report
+            var perDomain = scores.per_domain || {};
+            var domainRows = '';
+            for (var d in perDomain) {
+                var s = perDomain[d];
+                var color = s >= 80 ? '#3B6D11' : s >= 60 ? '#854F0B' : '#A32D2D';
+                domainRows += '<tr><td>' + d + '</td><td style="color:' + color + ';font-weight:bold">' + s + '</td></tr>';
+            }
+
+            var findingRows = '';
+            var fGr = new GlideRecord('x_1961958_ai_readi_finding');
+            fGr.addQuery('scan', scanSysId);
+            fGr.orderBy('severity');
+            fGr.query();
+            while (fGr.next()) {
+                findingRows +=
+                    '<tr><td>' + (fGr.getValue('domain')    || '') + '</td>' +
+                    '<td>'     + (fGr.getValue('rule_id')   || '') + '</td>' +
+                    '<td>'     + (fGr.getValue('severity')  || '') + '</td>' +
+                    '<td>'     + (fGr.getValue('status')    || '') + '</td>' +
+                    '<td>$'    + (fGr.getValue('financial_likely') || 0) + '</td></tr>';
+            }
+
+            var html =
+                '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+                '<title>AI Readiness Report</title>' +
+                '<style>body{font-family:Arial,sans-serif;padding:32px;color:#222}' +
+                'h1{color:#185FA5}h2{color:#444;border-bottom:1px solid #ddd;padding-bottom:6px}' +
+                'table{width:100%;border-collapse:collapse;margin-bottom:24px}' +
+                'th{background:#f0f4f8;padding:8px 12px;text-align:left;font-size:12px}' +
+                'td{padding:8px 12px;border-bottom:1px solid #eee;font-size:13px}' +
+                '.score{font-size:48px;font-weight:bold;color:#185FA5}' +
+                '.fin-box{display:inline-block;padding:12px 24px;margin:8px;background:#f9f9f9;border:1px solid #ddd;border-radius:6px}' +
+                '</style></head><body>' +
+                '<h1>AI Readiness ' + reportType.charAt(0).toUpperCase() + reportType.slice(1) + ' Report</h1>' +
+                '<p><b>Scan:</b> ' + scanSysId + ' &nbsp; <b>State:</b> ' + (grScan.getValue('state') || '') + '</p>' +
+                '<p><b>Started:</b> ' + (grScan.getValue('started_at') || '') +
+                ' &nbsp; <b>Completed:</b> ' + (grScan.getValue('completed_at') || '') + '</p>' +
+                '<h2>Overall Score</h2>' +
+                '<div class="score">' + (scores.overall || 0) + '</div>' +
+                '<h2>Domain Scores</h2>' +
+                '<table><thead><tr><th>Domain</th><th>Score</th></tr></thead><tbody>' + domainRows + '</tbody></table>' +
+                '<h2>Financial Impact</h2>' +
+                '<div class="fin-box"><small>Low</small><br><b>$' + (financials.total_low    || 0) + '</b></div>' +
+                '<div class="fin-box"><small>Likely</small><br><b>$' + (financials.total_likely || 0) + '</b></div>' +
+                '<div class="fin-box"><small>High</small><br><b>$' + (financials.total_high   || 0) + '</b></div>' +
+                '<h2>Findings</h2>' +
+                '<table><thead><tr><th>Domain</th><th>Rule</th><th>Severity</th><th>Status</th><th>Financial Likely</th></tr></thead>' +
+                '<tbody>' + findingRows + '</tbody></table>' +
+                '</body></html>';
+
+            var gsa = new GlideSysAttachment();
+            var fileName = 'AIReadiness_' + reportType + '_' + scanSysId + '.html';
+            var attachmentSysId = gsa.write(grReport, fileName, 'text/html', html);
+
+            // Fix — correct field name
+            grReport.setValue('attachment_sys_id', attachmentSysId);
+            grReport.setValue('size_bytes', html.length);
+            if (grReport.isValidField('file_name'))
+                grReport.setValue('file_name', fileName);
+            grReport.update();
+
+            try {
+                gs.eventQueue('x_1961958_ai_readi.report.generated', grReport, reportSysId, reportType);
+            } catch(evtErr) {
+                gs.warn('Event queue failed: ' + evtErr.message);
+            }
+
+            return {
+                success:           true,
+                report_id:         reportSysId,
+                attachment_sys_id: attachmentSysId,
+                message:           'Report generated successfully'
+            };
+
+        } catch(e) {
+            gs.error('ReportService.generateReport error: ' + e.message);
+            return { success: false, code: 'GENERATE_REPORT_ERROR', message: e.message };
+        }
+    },
+
+    type: 'ReportService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 11:22:30</sys_created_on>
+        <sys_id>16f6c870c33f32102a2e371d05013184</sys_id>
+        <sys_mod_count>9</sys_mod_count>
+        <sys_name>ReportService</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_16f6c870c33f32102a2e371d05013184</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-01 09:38:03</sys_updated_on>
+    </sys_script_include>
+</record_update>

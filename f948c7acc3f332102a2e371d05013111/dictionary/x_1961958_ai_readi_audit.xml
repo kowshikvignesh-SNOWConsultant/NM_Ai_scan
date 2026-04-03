@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="6e79c3e4c37332102a2e371d05013110" label="NowModernize Audit" max_length="40" name="x_1961958_ai_readi_audit" type="collection">
+        <element attributes="edge_encryption_enabled=true" label="When" mandatory="true" max_length="40" name="when" type="glide_date_time"/>
+        <element attributes="edge_encryption_enabled=true" label="Correlation ID" max_length="36" name="correlation_id" type="string"/>
+        <element attributes="encode_utf8=false" label="Who" max_length="32" name="who" reference="sys_user" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" label="Action" mandatory="true" max_length="100" name="action" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Details (JSON)" max_length="4000" name="details" type="string"/>
+        <index name="index">
+            <element name="who"/>
+        </index>
+    </element>
+</database>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_operation">
+    <sys_ws_operation action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <consumes>application/json,application/xml,text/xml</consumes>
+        <consumes_customized>false</consumes_customized>
+        <default_operation_uri/>
+        <enforce_acl>cf9d01d3e73003009d6247e603f6a990</enforce_acl>
+        <http_method>GET</http_method>
+        <name>List Reports</name>
+        <operation_script><![CDATA[var env  = new x_1961958_ai_readi.EnvelopeHelper();
+var rbac = new x_1961958_ai_readi.RBACHelper();
+var corr = env.nextCorrelationId();
+try {
+    rbac.ensureRole(['admin','editor','viewer','auditor']);
+    var gr = new GlideRecord('x_1961958_ai_readi_report');
+    gr.orderByDesc('created_at'); gr.query();
+    var reports = [];
+    while (gr.next()) reports.push({
+      sys_id: gr.getUniqueValue(),
+      scan:   gr.getValue('scan'),
+      type:   gr.getValue('type'),
+      renderer: gr.getValue('renderer'),
+      size_bytes: parseInt(gr.getValue('size_bytes')),
+      created_at: gr.getValue('created_at'),
+      attachment_sys_id: gr.getValue('attachment_sys_id')
+    });
+    response.setStatus(200);
+    response.setBody(env.successEnvelope(reports, corr));
+} catch(e) {
+    response.setStatus(e.httpStatus || 500);
+    response.setBody(env.errorEnvelope(
+      e.code || 'INTERNAL_ERROR', e.message, null, corr));
+}]]></operation_script>
+        <operation_uri>/api/x_1961958_ai_readi/x_1961958_ai_readi/reports</operation_uri>
+        <produces>application/json,application/xml,text/xml</produces>
+        <produces_customized>false</produces_customized>
+        <relative_path>/reports</relative_path>
+        <request_example/>
+        <requires_acl_authorization>true</requires_acl_authorization>
+        <requires_authentication>true</requires_authentication>
+        <requires_snc_internal_role>true</requires_snc_internal_role>
+        <short_description/>
+        <sys_class_name>sys_ws_operation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:10:39</sys_created_on>
+        <sys_id>5da6ad7ac2084e7b906810d4b40e2a14</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>List Reports</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_ws_operation_5da6ad7ac2084e7b906810d4b40e2a14</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 08:28:16</sys_updated_on>
+        <web_service_definition display_value="AI Readiness v1">41e8b6160f6b42feb8277b4566012858</web_service_definition>
+        <web_service_version/>
+    </sys_ws_operation>
+</record_update>

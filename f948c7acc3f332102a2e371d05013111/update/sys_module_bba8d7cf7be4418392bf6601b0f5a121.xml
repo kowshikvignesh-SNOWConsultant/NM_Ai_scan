@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[import { gs, GlideMutex } from '@servicenow/glide';
+
+// RuleEvaluator (SI-21)
+var RuleEvaluator = Class.create();
+RuleEvaluator.prototype = {
+  initialize: function() {
+    this.catalog   = new x_1961958_ai_readi.RuleCatalogService();
+    this.findings  = new x_1961958_ai_readi.FindingRepository();
+    this.guardrail = new x_1961958_ai_readi.GuardrailManager();
+  },
+
+  evaluateDomain: function(scanId, domain) {
+    var rules  = this.catalog.listRules().filter(function(r) {
+      return r.domain === domain;
+    });
+    var heavy  = rules.filter(function(r) { return  r.heavy; });
+    var normal = rules.filter(function(r) { return !r.heavy; });
+
+    for (var i = 0; i < normal.length; i++)
+      this._evaluateRule(scanId, normal[i]);
+
+    var self = this;
+    this.guardrail.serializeHeavyRules(
+      heavy.map(function(r){ return r.rule_id; }),
+      function(ruleId) {
+        var rule = rules.filter(function(r){
+          return r.rule_id === ruleId; })[0];
+        if (rule) self._evaluateRule(scanId, rule);
+      }
+    );
+  },
+
+  _evaluateRule: function(scanId, rule) {
+    var finding = {
+      severity:         rule.severity,
+      evidence_refs:    [],
+      financial_low:    0,
+      financial_likely: 0,
+      financial_high:   0,
+      domain_tags:      [rule.domain]
+    };
+    this.findings.upsertByStableKey(
+      scanId, rule.domain, rule.rule_id,
+      'sys_script', rule.domain,
+      gs.generateGUID(), finding
+    );
+  },
+
+  type: 'RuleEvaluator'
+};
+
+// Orchestrator (SI-22)
+var Orchestrator = Class.create();
+Orchestrator.prototype = {
+  MUTEX_NAME: 'x_1961958_ai_readi_scan',
+
+  initialize: function() {
+    this.scanRepo   = new x_1961958_ai_readi.ScanRepository();
+    this.evaluator  = new x_1961958_ai_readi.RuleEvaluator();
+    this.scorer     = new x_1961958_ai_readi.ScoreService();
+    this.financials = new x_1961958_ai_readi.FinancialsService();
+    this.audit      = new x_1961958_ai_readi.AuditService();
+    this.config     = new x_1961958_ai_readi.ConfigService();
+  },
+
+  startScan: function(reason, domainSet, corrId) {
+    var mutex = new GlideMutex();
+    mutex.setName(this.MUTEX_NAME);
+    mutex.setSpinWait(500);
+    mutex.setMaxWaitTime(2000);
+    if (!mutex.get()) {
+      var e = new Error('A scan is already running.');
+      e.code = 'PENDING_OR_RUNNING'; e.httpStatus = 409; throw e;
+    }
+    var scanId = null;
+    try {
+      var cfg     = this.config.getConfig();
+      var domains = domainSet ||
+        (cfg && cfg.domains) ||
+        ['Performance','TechnicalDebt','Security','Integrations','Adoption'];
+
+      scanId = this.scanRepo.createRunning(reason, domains);
+      this.audit.record('scan_started',
+        { scan: scanId, domains: domains }, corrId);
+
+      for (var i = 0; i < domains.length; i++)
+        this.evaluator.evaluateDomain(scanId, domains[i]);
+
+      var scores     = this.scorer.computeScores(scanId);
+      var financials = this.financials.computeTotals(null, []);
+
+      this.scanRepo.setState(scanId, 'completed',
+        { scores: scores, financials: financials });
+      this.audit.record('scan_completed',
+        { scan: scanId, overall: scores.overall }, corrId);
+
+      return this.scanRepo.getById(scanId);
+    } catch(ex) {
+      if (scanId) this.scanRepo.setState(scanId, 'failed');
+      this.audit.record('scan_failed',
+        { scan: scanId, error: ex.message }, corrId);
+      throw ex;
+    } finally {
+      mutex.release();
+    }
+  },
+
+  cancelScan: function(scanId, corrId) {
+    var scan = this.scanRepo.getById(scanId);
+    if (!scan) {
+      var e1 = new Error('Scan not found');
+      e1.code = 'NOT_FOUND'; e1.httpStatus = 404; throw e1;
+    }
+    if (['running','pending'].indexOf(scan.state) === -1) {
+      var e2 = new Error('Cannot cancel scan in state: ' + scan.state);
+      e2.code = 'NOT_CANCELABLE'; e2.httpStatus = 409; throw e2;
+    }
+    this.scanRepo.setState(scanId, 'canceled');
+    this.audit.record('scan_canceled', { scan: scanId }, corrId);
+    return { canceled: true };
+  },
+
+  onScheduleTick: function() {
+    this.startScan('scheduled', null, gs.generateGUID());
+  },
+
+  type: 'Orchestrator'
+};]]></content>
+        <external_source>false</external_source>
+        <path>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/orchestrator.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:53</sys_created_on>
+        <sys_id>bba8d7cf7be4418392bf6601b0f5a121</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/orchestrator.js</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_module_bba8d7cf7be4418392bf6601b0f5a121</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 07:06:53</sys_updated_on>
+    </sys_module>
+</record_update>

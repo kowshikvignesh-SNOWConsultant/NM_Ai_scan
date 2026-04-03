@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.RuleEvaluator</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>RuleEvaluator</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var RuleEvaluator = Class.create();
+RuleEvaluator.prototype = {
+  initialize: function() {
+    this.catalog   = new x_1961958_ai_readi.RuleCatalogService();
+    this.findings  = new x_1961958_ai_readi.FindingRepository();
+    this.guardrail = new x_1961958_ai_readi.GuardrailManager();
+  },
+
+  evaluateDomain: function(scanId, domain) {
+    var rules  = this.catalog.listRules().filter(function(r){ return r.domain === domain; });
+    var heavy  = rules.filter(function(r){ return r.heavy; });
+    var normal = rules.filter(function(r){ return !r.heavy; });
+
+    for (var i = 0; i < normal.length; i++)
+      this._evaluateRule(scanId, normal[i]);
+
+    var self = this;
+    this.guardrail.serializeHeavyRules(
+      heavy.map(function(r){ return r.rule_id; }),
+      function(ruleId) {
+        var rule = rules.filter(function(r){ return r.rule_id === ruleId; })[0];
+        if (rule) self._evaluateRule(scanId, rule);
+      }
+    );
+  },
+
+  _evaluateRule: function(scanId, rule) {
+    var sevFinancials = {
+      critical: { low: 5000,  likely: 15000, high: 40000 },
+      high:     { low: 2000,  likely: 7000,  high: 20000 },
+      medium:   { low: 500,   likely: 2000,  high: 8000  },
+      low:      { low: 100,   likely: 500,   high: 2000  },
+      info:     { low: 0,     likely: 0,     high: 500   }
+    };
+
+    var sev = (rule.severity || 'info').toLowerCase();
+    var fin = sevFinancials[sev] || { low: 0, likely: 0, high: 500 };
+
+    var finding = {
+      severity:        sev,
+      evidence_refs:   [],
+      financial_low:   fin.low,
+      financial_likely: fin.likely,
+      financial_high:  fin.high,
+      domain_tags:     [rule.domain]
+    };
+
+    this.findings.upsertByStableKey(
+      scanId, rule.domain, rule.rule_id,
+      'sys_script', rule.domain,
+      gs.generateGUID(), finding
+    );
+  },
+
+  type: 'RuleEvaluator'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 11:17:27</sys_created_on>
+        <sys_id>d4d544fcc3fb32102a2e371d0501319f</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>RuleEvaluator</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_d4d544fcc3fb32102a2e371d0501319f</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-27 05:22:39</sys_updated_on>
+    </sys_script_include>
+</record_update>

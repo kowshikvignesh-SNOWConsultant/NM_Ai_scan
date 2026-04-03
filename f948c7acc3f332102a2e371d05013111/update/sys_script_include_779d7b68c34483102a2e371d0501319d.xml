@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.DashboardPdfService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>DashboardPdfService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var DashboardPdfService = Class.create();
+DashboardPdfService.prototype = {
+    initialize: function() {
+    },
+
+    generatePdfForScan: function(scanId) {
+        if (!scanId) {
+            return {
+                success: false,
+                message: 'scanId is required'
+            };
+        }
+
+        var scanGr = new GlideRecord('x_1961958_ai_readi_scan');
+        if (!scanGr.get(scanId)) {
+            return {
+                success: false,
+                message: 'Scan record not found'
+            };
+        }
+
+        var scores = scanGr.getValue('scores') || '{}';
+        var financials = scanGr.getValue('financials') || '{}';
+
+        var overall = '';
+        var financialLow = '';
+        var financialLikely = '';
+        var financialHigh = '';
+
+        try {
+            var scoreObj = JSON.parse(scores);
+            overall = scoreObj.overall || '';
+        } catch (e1) {
+            overall = '';
+        }
+
+        try {
+            var finObj = JSON.parse(financials);
+            financialLow = finObj.total_low || '';
+            financialLikely = finObj.total_likely || '';
+            financialHigh = finObj.total_high || '';
+        } catch (e2) {
+            financialLow = '';
+            financialLikely = '';
+            financialHigh = '';
+        }
+
+        var findingsRows = '';
+        var findingGr = new GlideRecord('x_1961958_ai_readi_finding');
+        findingGr.addQuery('scan', scanId);
+        findingGr.orderBy('domain');
+        findingGr.query();
+
+        while (findingGr.next()) {
+            findingsRows += '<tr>' +
+                '<td>' + this._esc(findingGr.getDisplayValue('domain')) + '</td>' +
+                '<td>' + this._esc(findingGr.getValue('rule_id')) + '</td>' +
+                '<td>' + this._esc(findingGr.getDisplayValue('severity')) + '</td>' +
+                '<td>' + this._esc(findingGr.getDisplayValue('status')) + '</td>' +
+                '</tr>';
+        }
+
+        if (!findingsRows) {
+            findingsRows = '<tr><td colspan="4">No findings found</td></tr>';
+        }
+
+        // Latest logo attachment sys_id
+        var logoDataUri = this._getLogoDataUri('bdc2fef8c3c007102a2e371d050131d8');
+
+        var html =
+            '<html><head><style>' +
+            'body{font-family:Arial,sans-serif;margin:24px;color:#222;background:#ffffff;}' +
+            '.report-header{width:100%;display:table;margin-bottom:24px;}' +
+            '.report-logo-wrap{display:table-cell;vertical-align:middle;width:90px;}' +
+            '.report-logo{width:70px;height:70px;object-fit:contain;display:block;}' +
+            '.page-title{display:table-cell;vertical-align:middle;font-size:28px;font-weight:bold;color:#222;padding-left:16px;}' +
+            '.section{border:1px solid #dcdcdc;border-radius:8px;padding:16px;margin-bottom:20px;background:#fafafa;}' +
+            '.section h2{margin-top:0;font-size:20px;}' +
+            '.row{margin-bottom:10px;}' +
+            '.label{display:inline-block;width:180px;font-weight:bold;}' +
+            '.score{font-size:38px;font-weight:bold;color:#0b5;}' +
+            'table{width:100%;border-collapse:collapse;margin-top:8px;}' +
+            'th,td{border:1px solid #ccc;padding:8px;text-align:left;}' +
+            'th{background:#f0f0f0;}' +
+            '</style></head><body>' +
+
+            '<div class="report-header">' +
+                (logoDataUri
+                    ? '<div class="report-logo-wrap"><img src="' + logoDataUri + '" class="report-logo"/></div>'
+                    : '<div class="report-logo-wrap"></div>') +
+                '<div class="page-title">NOWMODERNIZE AI READINESS REPORT</div>' +
+            '</div>' +
+
+            '<div class="section">' +
+                '<h2>Scan Summary</h2>' +
+                '<div class="row"><span class="label">State:</span> ' + this._esc(scanGr.getDisplayValue('state')) + '</div>' +
+                '<div class="row"><span class="label">Reason:</span> ' + this._esc(scanGr.getValue('reason')) + '</div>' +
+                '<div class="row"><span class="label">Started:</span> ' + this._esc(scanGr.getDisplayValue('started_at')) + '</div>' +
+                '<div class="row"><span class="label">Completed:</span> ' + this._esc(scanGr.getDisplayValue('completed_at')) + '</div>' +
+            '</div>' +
+
+            '<div class="section">' +
+                '<h2>Overall Score</h2>' +
+                '<div class="score">' + this._esc(overall + '') + '</div>' +
+            '</div>' +
+
+            '<div class="section">' +
+                '<h2>Financial Impact</h2>' +
+                '<div class="row"><span class="label">Low Estimate:</span> ' + this._esc(financialLow + '') + '</div>' +
+                '<div class="row"><span class="label">Likely Estimate:</span> ' + this._esc(financialLikely + '') + '</div>' +
+                '<div class="row"><span class="label">High Estimate:</span> ' + this._esc(financialHigh + '') + '</div>' +
+            '</div>' +
+
+            '<div class="section">' +
+                '<h2>Findings</h2>' +
+                '<table>' +
+                    '<tr><th>Domain</th><th>Rule ID</th><th>Severity</th><th>Status</th></tr>' +
+                    findingsRows +
+                '</table>' +
+            '</div>' +
+
+            '</body></html>';
+
+        var pdfApi = new sn_pdfgeneratorutils.PDFGenerationAPI();
+        var pdfName = 'AI_Readiness_Report_' + scanGr.getDisplayValue() + '.pdf';
+
+        var result = pdfApi.convertToPDF(
+            html,
+            'x_1961958_ai_readi_scan',
+            scanId,
+            pdfName,
+            '',
+            {}
+        );
+
+        return {
+            success: result.status == 'success',
+            message: result.message,
+            attachment_id: result.attachment_id || '',
+            scan_id: scanId,
+            pdf_name: pdfName
+        };
+    },
+
+    queuePdfEmailForScan: function(scanId) {
+        var pdfResult = this.generatePdfForScan(scanId);
+        if (!pdfResult.success) {
+            return {
+                success: false,
+                message: 'PDF generation failed: ' + pdfResult.message
+            };
+        }
+
+        var scanGr = new GlideRecord('x_1961958_ai_readi_scan');
+        if (!scanGr.get(scanId)) {
+            return {
+                success: false,
+                message: 'Scan record not found'
+            };
+        }
+
+        gs.eventQueue('x_1961958_ai_readi.scan.report.ready', scanGr, '', '');
+
+        return {
+            success: true,
+            message: 'PDF generated and notification event queued successfully',
+            attachment_id: pdfResult.attachment_id,
+            scan_id: scanId
+        };
+    },
+
+    _getLogoDataUri: function(attachmentSysId) {
+        try {
+            if (!attachmentSysId) {
+                gs.info('DEBUG: attachmentSysId is empty');
+                return '';
+            }
+
+            var attGr = new GlideRecord('sys_attachment');
+            if (!attGr.get(attachmentSysId)) {
+                gs.info('DEBUG: attachment not found: ' + attachmentSysId);
+                return '';
+            }
+
+            var gsa = new GlideSysAttachment();
+            var base64 = gsa.getContentBase64(attGr);
+
+            if (!base64) {
+                gs.info('DEBUG: getContentBase64 returned empty for: ' + attachmentSysId);
+                return '';
+            }
+
+            var contentType = attGr.getValue('content_type') || 'image/png';
+            return 'data:' + contentType + ';base64,' + base64;
+        } catch (e) {
+            gs.info('DEBUG: logo conversion failed: ' + e);
+            return '';
+        }
+    },
+
+    _esc: function(value) {
+        value = (value === null || value === undefined) ? '' : String(value);
+        return value
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    },
+
+    type: 'DashboardPdfService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-04-01 21:05:33</sys_created_on>
+        <sys_id>779d7b68c34483102a2e371d0501319d</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_name>DashboardPdfService</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_779d7b68c34483102a2e371d0501319d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-02 11:42:46</sys_updated_on>
+    </sys_script_include>
+</record_update>

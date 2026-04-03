@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="83794f20c33732102a2e371d0501318d" label="NowModernize Finding" max_length="40" name="x_1961958_ai_readi_finding" type="collection">
+        <element attributes="encode_utf8=false" label="Scan" mandatory="true" max_length="32" name="scan" reference="x_1961958_ai_readi_scan" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" label="Key Table" max_length="200" name="key_table" type="string"/>
+        <element default="0" label="Financial Low" max_length="20" name="financial_low" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="Last Seen" max_length="40" name="last_seen" type="glide_date_time"/>
+        <element attributes="edge_encryption_enabled=true" label="Rule ID" mandatory="true" max_length="100" name="rule_id" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Domain" mandatory="true" max_length="100" name="domain" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Key Category" max_length="200" name="key_category" type="string"/>
+        <element default="0" label="Financial Likely" max_length="20" name="financial_likely" type="decimal"/>
+        <element default="1" label="Recurrence Count" max_length="40" name="recurrence_count" type="integer"/>
+        <element attributes="edge_encryption_enabled=true" label="Domain Tags (JSON)" max_length="2000" name="domain_tags" type="string"/>
+        <element choice="1" label="Severity" mandatory="true" max_length="40" name="severity" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="High" sequence="1" value="high"/>
+                <element inactive_on_update="false" label="Medium" sequence="2" value="medium"/>
+                <element inactive_on_update="false" label="Low" sequence="3" value="low"/>
+                <element inactive_on_update="false" label="Critical" sequence="0" value="critical"/>
+                <element inactive_on_update="false" label="Info" sequence="4" value="info"/>
+            </choice>
+        </element>
+        <element attributes="edge_encryption_enabled=true" label="Key Object Hash" max_length="64" name="key_object_hash" type="string"/>
+        <element default="0" label="Financial High" max_length="20" name="financial_high" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="First Seen" max_length="40" name="first_seen" type="glide_date_time"/>
+        <element choice="1" default="open" label="Status" mandatory="true" max_length="40" name="status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Resolved" sequence="3" value="resolved"/>
+                <element inactive_on_update="false" label="Open" sequence="0" value="open"/>
+                <element inactive_on_update="false" label="Revalidated" sequence="1" value="revalidated"/>
+                <element inactive_on_update="false" label="Resolved Pending Validation" sequence="2" value="resolved_pending_validation"/>
+            </choice>
+        </element>
+        <element attributes="edge_encryption_enabled=true" label="Evidence Refs (JSON)" max_length="4000" name="evidence_refs" type="string"/>
+        <index name="index">
+            <element name="scan"/>
+        </index>
+    </element>
+</database>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="5f794f20c33732102a2e371d050131ef" label="NowModernize Config" max_length="40" name="x_1961958_ai_readi_config" type="collection">
+        <element attributes="edge_encryption_enabled=true" label="Domain Weights (JSON)" max_length="2000" name="weights" type="string"/>
+        <element default="10" label="Retention Max Scans" max_length="40" name="retention_max_scans" type="integer"/>
+        <element default="0" label="Financial Downtime High" max_length="20" name="financial_downtime_high" type="decimal"/>
+        <element choice="1" default="problem" label="Backlog Critical" max_length="40" name="backlog_critical" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Problem" sequence="0" value="problem"/>
+                <element inactive_on_update="false" label="Story" sequence="1" value="story"/>
+                <element inactive_on_update="false" label="Task" sequence="2" value="task"/>
+            </choice>
+        </element>
+        <element label="Pending Scan" max_length="40" name="pending_scan" type="boolean"/>
+        <element attributes="edge_encryption_enabled=true" label="Schedule Cron Expression" max_length="100" name="schedule_cron" type="string"/>
+        <element attributes="edge_encryption_enabled=true" default="USD" label="Financial Currency" max_length="10" name="financial_currency" type="string"/>
+        <element default="90" label="Retention Max Age Days" max_length="40" name="retention_max_age_days" type="integer"/>
+        <element label="Flag Email" max_length="40" name="flag_email" type="boolean"/>
+        <element choice="1" default="story" label="Backlog High" max_length="40" name="backlog_high" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Story" sequence="1" value="story"/>
+                <element inactive_on_update="false" label="Task" sequence="2" value="task"/>
+                <element inactive_on_update="false" label="Problem" sequence="0" value="problem"/>
+            </choice>
+        </element>
+        <element choice="1" default="task" label="Backlog Medium" max_length="40" name="backlog_medium" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Problem" sequence="0" value="problem"/>
+                <element inactive_on_update="false" label="Story" sequence="1" value="story"/>
+                <element inactive_on_update="false" label="Task" sequence="2" value="task"/>
+            </choice>
+        </element>
+        <element attributes="edge_encryption_enabled=true" label="Schedule Timezone" max_length="100" name="schedule_timezone" type="string"/>
+        <element default="0" label="Financial Downtime Low" max_length="20" name="financial_downtime_low" type="decimal"/>
+        <element choice="1" default="off" label="Flag AI Mode" max_length="40" name="flag_ai_mode" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Redacted" sequence="1" value="redacted"/>
+                <element inactive_on_update="false" label="Full" sequence="2" value="full"/>
+                <element inactive_on_update="false" label="Off" sequence="0" value="off"/>
+            </choice>
+        </element>
+        <element label="Flag Telemetry" max_length="40" name="flag_telemetry" type="boolean"/>
+        <element choice="1" default="task" label="Backlog Info" max_length="40" name="backlog_info" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Problem" sequence="0" value="problem"/>
+                <element inactive_on_update="false" label="Story" sequence="1" value="story"/>
+                <element inactive_on_update="false" label="Task" sequence="2" value="task"/>
+            </choice>
+        </element>
+        <element choice="1" default="task" label="Backlog Low" max_length="40" name="backlog_low" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Story" sequence="1" value="story"/>
+                <element inactive_on_update="false" label="Task" sequence="2" value="task"/>
+                <element inactive_on_update="false" label="Problem" sequence="0" value="problem"/>
+            </choice>
+        </element>
+        <element attributes="edge_encryption_enabled=true" label="Domains (JSON)" max_length="2000" name="domains" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Blackout Windows (JSON)" max_length="4000" name="blackout_windows" type="string"/>
+        <element default="0" label="Financial Downtime Likely" max_length="20" name="financial_downtime_likely" type="decimal"/>
+    </element>
+</database>

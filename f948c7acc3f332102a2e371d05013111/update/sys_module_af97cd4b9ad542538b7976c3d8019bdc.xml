@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[import { GlideRecord } from '@servicenow/glide';
+
+// Full collection of remaining essential Script Includes
+
+// BacklogService (SI-13) 
+var BacklogService = Class.create();
+BacklogService.prototype = {
+  initialize: function() {
+    this.config = new x_1961958_ai_readi.ConfigService();
+    this.audit  = new x_1961958_ai_readi.AuditService();
+  },
+
+  createOrUpdateForFinding: function(findingId, force, corrId) {
+    var fGr = new GlideRecord('x_1961958_ai_readi_finding');
+    if (!fGr.get(findingId)) {
+      var e = new Error('Finding not found');
+      e.code = 'NOT_FOUND'; e.httpStatus = 404; throw e;
+    }
+    var severity = fGr.getValue('severity');
+    var cfg = this.config.getConfig();
+    var mappings = cfg ? cfg.backlog_mappings :
+      { critical:'problem', high:'story',
+        medium:'task', low:'task', info:'task' };
+
+    var target   = mappings[severity] || 'task';
+    var fallback = { problem:'story', story:'task' };
+    while (target !== 'task') {
+      var tGr = new GlideRecord(target);
+      if (tGr.isValid()) break;
+      target = fallback[target] || 'task';
+    }
+
+    var shortDesc = '[AI Readiness] ' + severity.toUpperCase() +
+      ' — ' + fGr.getValue('rule_id') +
+      ' (' + fGr.getValue('domain') + ')';
+
+    var tkt = new GlideRecord(target);
+    tkt.initialize();
+    tkt.setValue('short_description', shortDesc);
+    if (tkt.isValidField('description'))
+      tkt.setValue('description',
+        'Finding: ' + findingId +
+        '\nDomain: ' + fGr.getValue('domain') +
+        '\nRule: '   + fGr.getValue('rule_id') +
+        '\nSeverity: ' + severity);
+    var tktId = tkt.insert();
+
+    this.audit.record('backlog_create',
+      { finding: findingId, table: target, ticket: tktId }, corrId);
+    return { sys_id: tktId, table: target, short_description: shortDesc };
+  },
+
+  type: 'BacklogService'
+};
+
+// ReportService (SI-14)
+var ReportService = Class.create();
+ReportService.prototype = {
+  PER_SCAN_CAP_BYTES: 26214400,
+
+  initialize: function() {
+    this.audit = new x_1961958_ai_readi.AuditService();
+  },
+
+  renderPDF: function(scanId, type, corrId) {
+    return this._createReport(scanId, type, 'pdf', corrId);
+  },
+
+  renderDOCX: function(scanId, type, corrId) {
+    return this._createReport(scanId, type, 'docx', corrId);
+  },
+
+  _createReport: function(scanId, type, renderer, corrId) {
+    var sg = new GlideRecord('x_1961958_ai_readi_scan');
+    if (!sg.get(scanId)) {
+      var e = new Error('Scan not found');
+      e.code = 'NOT_FOUND'; e.httpStatus = 404; throw e;
+    }
+    var content = 'AI Readiness Report\nType: ' + type +
+      '\nRenderer: ' + renderer +
+      '\nScan: '     + scanId +
+      '\nGenerated: '+ new GlideDateTime().getDisplayValue();
+    var bytes = content.length;
+    this.enforceSizeCap(bytes);
+
+    var att   = new GlideSysAttachment();
+    var attId = att.write(sg,
+      'AIReadiness_' + type + '_' + scanId + '.' + renderer,
+      'text/plain', content);
+
+    var rGr = new GlideRecord('x_1961958_ai_readi_report');
+    rGr.initialize();
+    rGr.setValue('scan',              scanId);
+    rGr.setValue('type',              type);
+    rGr.setValue('renderer',          renderer);
+    rGr.setValue('size_bytes',        bytes);
+    rGr.setValue('created_at',        new GlideDateTime().getValue());
+    rGr.setValue('attachment_sys_id', attId);
+    var rId = rGr.insert();
+
+    this.audit.record('report_export',
+      { scan: scanId, type: type, renderer: renderer }, corrId);
+    return {
+      sys_id: rId, scan: scanId, type: type,
+      renderer: renderer, size_bytes: bytes,
+      created_at: rGr.getValue('created_at'),
+      attachment_sys_id: attId
+    };
+  },
+
+  enforceSizeCap: function(bytes) {
+    if (bytes > this.PER_SCAN_CAP_BYTES) {
+      var e = new Error('Report exceeds 25MB limit.');
+      e.code = 'SIZE_LIMIT'; e.httpStatus = 413; throw e;
+    }
+  },
+
+  type: 'ReportService'
+};
+
+// RetentionService (SI-15)
+var RetentionService = Class.create();
+RetentionService.prototype = {
+  initialize: function() {
+    this.config = new x_1961958_ai_readi.ConfigService();
+    this.audit  = new x_1961958_ai_readi.AuditService();
+  },
+
+  purge: function(dryRun) {
+    var cfg        = this.config.getConfig();
+    var maxScans   = (cfg && cfg.retention.max_scans)    || 10;
+    var maxAgeDays = (cfg && cfg.retention.max_age_days) || 90;
+    var cutoff     = new GlideDateTime();
+    cutoff.addDaysUTC(-maxAgeDays);
+
+    var allScans = [];
+    var gr = new GlideRecord('x_1961958_ai_readi_scan');
+    gr.addQuery('state','completed');
+    gr.orderByDesc('started_at');
+    gr.query();
+    while (gr.next()) allScans.push(gr.getUniqueValue());
+
+    var keepIds  = allScans.slice(0, maxScans);
+    var purgeIds = [];
+    for (var i = 0; i < allScans.length; i++) {
+      if (keepIds.indexOf(allScans[i]) === -1) {
+        purgeIds.push(allScans[i]);
+      }
+    }
+
+    var scansR = purgeIds.length, findR = 0, repR = 0;
+    if (!dryRun) {
+      for (var j = 0; j < purgeIds.length; j++) {
+        findR += this._deleteFindings(purgeIds[j]);
+        repR  += this._deleteReports(purgeIds[j]);
+        this._stubScan(purgeIds[j]);
+      }
+      this.audit.record('purge',
+        { dry_run: false, scans_removed: scansR }, gs.generateGUID());
+    }
+    return {
+      dry_run: dryRun, scans_removed: scansR,
+      findings_removed: findR, reports_removed: repR, bytes_freed: 0
+    };
+  },
+
+  _deleteFindings: function(scanId) {
+    var gr = new GlideRecord('x_1961958_ai_readi_finding');
+    gr.addQuery('scan', scanId); gr.query();
+    var c = 0;
+    while (gr.next()) { gr.deleteRecord(); c++; }
+    return c;
+  },
+
+  _deleteReports: function(scanId) {
+    var gr = new GlideRecord('x_1961958_ai_readi_report');
+    gr.addQuery('scan', scanId); gr.query();
+    var c = 0;
+    while (gr.next()) { gr.deleteRecord(); c++; }
+    return c;
+  },
+
+  _stubScan: function(scanId) {
+    var gr = new GlideRecord('x_1961958_ai_readi_scan');
+    if (gr.get(scanId)) {
+      gr.setValue('state','canceled');
+      gr.setValue('scores', null);
+      gr.setValue('financials', null);
+      gr.update();
+    }
+  },
+
+  type: 'RetentionService'
+};]]></content>
+        <external_source>false</external_source>
+        <path>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/backlog-service.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:53</sys_created_on>
+        <sys_id>af97cd4b9ad542538b7976c3d8019bdc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/backlog-service.js</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_module_af97cd4b9ad542538b7976c3d8019bdc</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 07:06:53</sys_updated_on>
+    </sys_module>
+</record_update>
