@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[{
+  "name": "x-1961958-ai-readiness",
+  "version": "1.0.0",
+  "description": "[BUILD AGENT GENERATED]:  Evaluates ServiceNow instance health across five domains",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "now-sdk build",
+    "deploy": "now-sdk install",
+    "transform": "now-sdk transform",
+    "types": "now-sdk dependencies"
+  },
+  "devDependencies": {
+    "@servicenow/sdk": "4.4.0",
+    "@servicenow/glide": "26.0.1",
+    "eslint": "8.50.0",
+    "@servicenow/eslint-plugin-sdk-app-plugin": "4.4.0"
+  },
+  "dependencies": {
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  }
+}]]></content>
+        <external_source>false</external_source>
+        <path>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/package.json</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 06:53:54</sys_created_on>
+        <sys_id>32ccb387307d4dd78dd8cc678be27820</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/package.json</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_module_32ccb387307d4dd78dd8cc678be27820</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 06:53:54</sys_updated_on>
+    </sys_module>
+</record_update>

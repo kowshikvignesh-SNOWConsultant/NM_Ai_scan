@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_export_dashboard">
+    <par_export_dashboard action="INSERT_OR_UPDATE">
+        <dashboard display_value="Ai Readiness scan">4d5c33f1c37732102a2e371d05013112</dashboard>
+        <dashboard_canvas/>
+        <file_type>ppt</file_type>
+        <omit_if_empty>false</omit_if_empty>
+        <orientation>portrait</orientation>
+        <page_size>letter</page_size>
+        <smart_size>false</smart_size>
+        <sys_class_name>par_export_dashboard</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-24 10:50:12</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_id>04f56086c3bb32102a2e371d050131e8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>par_export_dashboard_04f56086c3bb32102a2e371d050131e8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-24 10:50:12</sys_updated_on>
+    </par_export_dashboard>
+</record_update>

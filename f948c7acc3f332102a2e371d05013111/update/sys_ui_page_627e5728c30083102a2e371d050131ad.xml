@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>true</direct>
+        <endpoint>x_1961958_ai_readi_x_1961958_ai_readi_dashboard_pdf.do</endpoint>
+        <html><![CDATA[<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+  <g:evaluate var="jvar_scan_id" expression="RP.getParameterValue('scan_id')" />
+
+  <g:evaluate jelly="true">
+    var scanId = jelly.jvar_scan_id + '';
+    var scanGr = new GlideRecord('x_1961958_ai_readi_scan');
+    var found = false;
+    var state = '';
+    var reason = '';
+    var started = '';
+    var completed = '';
+    var overall = '';
+    var financials = '';
+    var financialLow = '';
+    var financialLikely = '';
+    var financialHigh = '';
+
+    if (scanId &amp;&amp; scanGr.get(scanId)) {
+      found = true;
+      state = scanGr.getDisplayValue('state');
+      reason = scanGr.getValue('reason');
+      started = scanGr.getDisplayValue('started_at');
+      completed = scanGr.getDisplayValue('completed_at');
+
+      try {
+        var scoreObj = JSON.parse(scanGr.getValue('scores') || '{}');
+        overall = scoreObj.overall || '';
+      } catch (e1) {
+        overall = '';
+      }
+
+      try {
+        financials = scanGr.getValue('financials');
+        var finObj = JSON.parse(financials || '{}');
+        financialLow = finObj.total_low || '';
+        financialLikely = finObj.total_likely || '';
+        financialHigh = finObj.total_high || '';
+      } catch (e2) {
+        financialLow = '';
+        financialLikely = '';
+        financialHigh = '';
+      }
+    }
+  </g:evaluate>
+
+  <g:evaluate jelly="true">
+    var findingRows = '';
+    var findingGr = new GlideRecord('x_1961958_ai_readi_finding');
+    findingGr.addQuery('scan', jelly.jvar_scan_id + '');
+    findingGr.query();
+
+    while (findingGr.next()) {
+      findingRows += '<tr>' +
+        '<td>' + findingGr.getDisplayValue('domain') + '</td>' +
+        '<td>' + findingGr.getValue('rule_id') + '</td>' +
+        '<td>' + findingGr.getDisplayValue('severity') + '</td>' +
+        '<td>' + findingGr.getDisplayValue('status') + '</td>' +
+        '</tr>';
+    }
+
+    if (findingRows == '') {
+      findingRows = '<tr><td colspan="4">No findings found</td></tr>';
+    }
+  </g:evaluate>
+
+  <html>
+    <head>
+      <title>NOWMODERNIZE AI READINESS REPORT</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          margin: 24px;
+          background: #ffffff;
+          color: #222;
+        }
+
+        .report-header {
+          width: 100%;
+          display: table;
+          margin-bottom: 24px;
+        }
+
+        .report-logo {
+          display: table-cell;
+          width: 80px;
+          height: 80px;
+          object-fit: contain;
+          vertical-align: middle;
+        }
+
+        .page-title {
+          display: table-cell;
+          vertical-align: middle;
+          font-size: 28px;
+          font-weight: bold;
+          color: #222;
+          padding-left: 16px;
+        }
+
+        .section {
+          border: 1px solid #dcdcdc;
+          border-radius: 8px;
+          padding: 16px;
+          margin-bottom: 20px;
+          background: #fafafa;
+        }
+
+        .section h2 {
+          margin-top: 0;
+          font-size: 20px;
+        }
+
+        .row {
+          margin-bottom: 10px;
+        }
+
+        .label {
+          display: inline-block;
+          width: 180px;
+          font-weight: bold;
+        }
+
+        .score {
+          font-size: 36px;
+          font-weight: bold;
+          color: #0b5;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 10px;
+        }
+
+        th, td {
+          border: 1px solid #dcdcdc;
+          padding: 8px;
+          text-align: left;
+          font-size: 14px;
+        }
+
+        th {
+          background: #f0f0f0;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="report-header">
+       <img src="/sys_attachment.do?view=true&amp;sys_id=bdc2fef8c3c007102a2e371d050131d8" class="report-logo" />
+        <div class="page-title">NOWMODERNIZE AI READINESS REPORT</div>
+      </div>
+
+      <j:choose>
+        <j:when test="${found}">
+          <div class="section">
+            <h2>Scan Summary</h2>
+            <div class="row"><span class="label">State:</span> ${state}</div>
+            <div class="row"><span class="label">Reason:</span> ${reason}</div>
+            <div class="row"><span class="label">Started:</span> ${started}</div>
+            <div class="row"><span class="label">Completed:</span> ${completed}</div>
+          </div>
+
+          <div class="section">
+            <h2>Overall Score</h2>
+            <div class="score">${overall}</div>
+          </div>
+
+          <div class="section">
+            <h2>Financial Impact</h2>
+            <div class="row"><span class="label">Low Estimate:</span> ${financialLow}</div>
+            <div class="row"><span class="label">Likely Estimate:</span> ${financialLikely}</div>
+            <div class="row"><span class="label">High Estimate:</span> ${financialHigh}</div>
+          </div>
+
+          <div class="section">
+            <h2>Findings</h2>
+            <table>
+              <tr>
+                <th>Domain</th>
+                <th>Rule ID</th>
+                <th>Severity</th>
+                <th>Status</th>
+              </tr>
+              <g:no_escape>${findingRows}</g:no_escape>
+            </table>
+          </div>
+        </j:when>
+
+        <j:otherwise>
+          <div class="section">
+            <h2>Error</h2>
+            <div>Scan record not found.</div>
+          </div>
+        </j:otherwise>
+      </j:choose>
+    </body>
+  </html>
+</j:jelly>]]></html>
+        <name>x_1961958_ai_readi_dashboard_pdf</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-04-01 18:48:01</sys_created_on>
+        <sys_id>627e5728c30083102a2e371d050131ad</sys_id>
+        <sys_mod_count>20</sys_mod_count>
+        <sys_name>x_1961958_ai_readi_dashboard_pdf</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_ui_page_627e5728c30083102a2e371d050131ad</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-02 10:12:37</sys_updated_on>
+    </sys_ui_page>
+</record_update>

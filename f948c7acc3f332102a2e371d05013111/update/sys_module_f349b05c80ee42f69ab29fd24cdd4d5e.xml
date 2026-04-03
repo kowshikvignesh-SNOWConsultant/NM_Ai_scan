@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "serialNumber": "urn:uuid:032dd7b2-cc0c-42db-be21-016ebc7d2354",
+  "metadata": {
+    "timestamp": "2026-03-20T07:21:31.552Z",
+    "tools": {
+      "components": [
+        {
+          "type": "library",
+          "name": "sdk-build-plugins",
+          "group": "@servicenow",
+          "version": "4.4.0",
+          "author": "ServiceNow"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "x-1961958-ai-readiness",
+      "version": "1.0.0",
+      "bom-ref": "pkg:servicenow/x-1961958-ai-readiness@1.0.0?sys_scope_id=f948c7acc3f332102a2e371d05013111",
+      "description": "[BUILD AGENT GENERATED]:  Evaluates ServiceNow instance health across five domains",
+      "licenses": [
+        {
+          "license": {
+            "name": "UNLICENSED"
+          }
+        }
+      ],
+      "purl": "pkg:servicenow/x-1961958-ai-readiness@1.0.0?sys_scope_id=f948c7acc3f332102a2e371d05013111"
+    }
+  },
+  "components": [],
+  "dependencies": [
+    {
+      "ref": "pkg:servicenow/x-1961958-ai-readiness@1.0.0?sys_scope_id=f948c7acc3f332102a2e371d05013111"
+    }
+  ]
+}]]></content>
+        <external_source>false</external_source>
+        <path>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/bom.json</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 06:53:54</sys_created_on>
+        <sys_id>f349b05c80ee42f69ab29fd24cdd4d5e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/bom.json</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_module_f349b05c80ee42f69ab29fd24cdd4d5e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 06:53:54</sys_updated_on>
+    </sys_module>
+</record_update>

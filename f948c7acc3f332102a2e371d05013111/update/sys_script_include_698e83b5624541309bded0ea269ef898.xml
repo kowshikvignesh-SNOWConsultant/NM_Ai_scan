@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.FinancialsService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>FinancialsService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[// FinancialsService (SI-12)
+var FinancialsService = Class.create();
+FinancialsService.prototype = {
+  initialize: function() {
+    this.config = new x_1961958_ai_readi.ConfigService();
+  },
+
+  computeTotals: function(currency, suppressionList) {
+    suppressionList = suppressionList || [];
+    var cfg = this.config.getConfig();
+    var cur = currency ||
+      (cfg && cfg.financial_defaults && cfg.financial_defaults.currency)
+      || 'USD';
+
+    var tL = 0, tLk = 0, tH = 0;
+    var gr = new GlideRecord('x_1961958_ai_readi_finding');
+    gr.addQuery('status', 'IN', 'open,revalidated');
+    if (suppressionList.length > 0)
+      gr.addQuery('sys_id', 'NOT IN', suppressionList.join(','));
+    gr.query();
+    while (gr.next()) {
+      tL  += parseFloat(gr.getValue('financial_low'))    || 0;
+      tLk += parseFloat(gr.getValue('financial_likely')) || 0;
+      tH  += parseFloat(gr.getValue('financial_high'))   || 0;
+    }
+    return {
+      total_low:    Math.round(tL  * 100) / 100,
+      total_likely: Math.round(tLk * 100) / 100,
+      total_high:   Math.round(tH  * 100) / 100,
+      currency: cur
+    };
+  },
+
+  type: 'FinancialsService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:54</sys_created_on>
+        <sys_id>698e83b5624541309bded0ea269ef898</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>FinancialsService</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_698e83b5624541309bded0ea269ef898</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-27 05:24:37</sys_updated_on>
+    </sys_script_include>
+</record_update>

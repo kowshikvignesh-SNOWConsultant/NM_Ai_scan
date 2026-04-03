@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[import { GlideRecord } from '@servicenow/glide';
+
+// FinancialsService (SI-12)
+var FinancialsService = Class.create();
+FinancialsService.prototype = {
+  initialize: function() {
+    this.config = new x_1961958_ai_readi.ConfigService();
+  },
+
+  computeTotals: function(currency, suppressionList) {
+    suppressionList = suppressionList || [];
+    var cfg = this.config.getConfig();
+    var cur = currency ||
+      (cfg && cfg.financial_defaults && cfg.financial_defaults.currency)
+      || 'USD';
+
+    var tL = 0, tLk = 0, tH = 0;
+    var gr = new GlideRecord('x_1961958_ai_readi_finding');
+    gr.addQuery('status', 'IN', 'open,revalidated');
+    if (suppressionList.length > 0)
+      gr.addQuery('sys_id', 'NOT IN', suppressionList.join(','));
+    gr.query();
+    while (gr.next()) {
+      tL  += parseFloat(gr.getValue('financial_low'))    || 0;
+      tLk += parseFloat(gr.getValue('financial_likely')) || 0;
+      tH  += parseFloat(gr.getValue('financial_high'))   || 0;
+    }
+    return {
+      total_low:    Math.round(tL  * 100) / 100,
+      total_likely: Math.round(tLk * 100) / 100,
+      total_high:   Math.round(tH  * 100) / 100,
+      currency: cur
+    };
+  },
+
+  type: 'FinancialsService'
+};]]></content>
+        <external_source>false</external_source>
+        <path>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/financials-service.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:53</sys_created_on>
+        <sys_id>ba514b334220471dbbe60c7cfa8c3dac</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi/x-1961958-ai-readiness/1.0.0/src/server/script-includes/financials-service.js</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_module_ba514b334220471dbbe60c7cfa8c3dac</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 07:06:53</sys_updated_on>
+    </sys_module>
+</record_update>

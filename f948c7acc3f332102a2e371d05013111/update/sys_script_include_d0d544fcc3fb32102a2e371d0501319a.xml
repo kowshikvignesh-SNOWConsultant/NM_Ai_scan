@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.RuleCatalogService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>RuleCatalogService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var RuleCatalogService = Class.create();
+RuleCatalogService.prototype = {
+  initialize: function() {},
+  listRules: function() {
+    return [
+      { rule_id:"PERF_001", domain:"Performance", name:"Slow Business Rules", severity:"high", thresholds:{ warn_ms:500, critical_ms:2000 }, heavy:false },
+      { rule_id:"PERF_002", domain:"Performance", name:"Large Table Row Count", severity:"medium", thresholds:{ warn_rows:500000, critical_rows:1000000 }, heavy:true },
+      { rule_id:"TD_001", domain:"TechnicalDebt", name:"Skipped Upgrade Scripts", severity:"high", thresholds:{}, heavy:false },
+      { rule_id:"TD_002", domain:"TechnicalDebt", name:"Deprecated API Usage", severity:"medium", thresholds:{}, heavy:true },
+      { rule_id:"SEC_001", domain:"Security", name:"ACL Gaps on Custom Tables", severity:"critical", thresholds:{}, heavy:false },
+      { rule_id:"SEC_002", domain:"Security", name:"Inactive Admin Accounts", severity:"high", thresholds:{ inactive_days:90 }, heavy:false },
+      { rule_id:"INT_001", domain:"Integrations", name:"Failed REST Messages", severity:"high", thresholds:{ error_rate_pct:5 }, heavy:false },
+      { rule_id:"ADO_001", domain:"Adoption", name:"Low Module Usage", severity:"low", thresholds:{ usage_pct:10 }, heavy:false }
+    ];
+  },
+  updateThresholds: function(ruleId, thresholds) {
+    var rules = this.listRules();
+    for (var i=0;i<rules.length;i++) {
+      if (rules[i].rule_id===ruleId) {
+        for (var k in thresholds) if (thresholds.hasOwnProperty(k)) rules[i].thresholds[k]=thresholds[k];
+        return { rule_id:ruleId, thresholds:rules[i].thresholds };
+      }
+    }
+    var e=new Error("Rule not found"); e.code="NOT_FOUND"; e.httpStatus=404; throw e;
+  },
+  type: "RuleCatalogService"
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 11:17:27</sys_created_on>
+        <sys_id>d0d544fcc3fb32102a2e371d0501319a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>RuleCatalogService</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_d0d544fcc3fb32102a2e371d0501319a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 11:17:27</sys_updated_on>
+    </sys_script_include>
+</record_update>

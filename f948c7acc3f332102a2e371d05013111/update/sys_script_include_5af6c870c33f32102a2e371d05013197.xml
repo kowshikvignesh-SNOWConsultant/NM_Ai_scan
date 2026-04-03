@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.TrendSmoother</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>TrendSmoother</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var TrendSmoother = Class.create();
+TrendSmoother.prototype = {
+  WINDOW: 10,
+  initialize: function() {},
+  smooth: function(currentOverall, currentPerDomain) {
+    var gr=new GlideRecord("x_1961958_ai_readi_scan");
+    gr.addQuery("state","completed"); gr.orderByDesc("completed_at"); gr.setLimit(2); gr.query();
+    var priorOverall=null, priorPerDomain={}, count=0;
+    while(gr.next()){ count++; if(count===1) continue; try{ var sc=JSON.parse(gr.getValue("scores")||"{}"); priorOverall=sc.overall||null; priorPerDomain=sc.per_domain||{}; }catch(e){} }
+    var overallDelta=(priorOverall!==null)?Math.round((currentOverall-priorOverall)*100)/100:0;
+    var perDomainDelta={};
+    for(var d in currentPerDomain) perDomainDelta[d]=(priorPerDomain[d]!==undefined)?Math.round((currentPerDomain[d]-priorPerDomain[d])*100)/100:0;
+    return { overall_delta:overallDelta, per_domain:perDomainDelta };
+  },
+  type: "TrendSmoother"
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 11:22:31</sys_created_on>
+        <sys_id>5af6c870c33f32102a2e371d05013197</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>TrendSmoother</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_5af6c870c33f32102a2e371d05013197</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 11:22:31</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sysevent_register">
+    <sysevent_register action="INSERT_OR_UPDATE">
+        <caller_access/>
+        <derived_priority>100</derived_priority>
+        <description>Fired when AI Readiness scan PDF is generated and ready to email</description>
+        <event_name>x_1961958_ai_readi.scan.report.ready</event_name>
+        <fired_by/>
+        <priority>100</priority>
+        <queue/>
+        <suffix>scan.report.ready</suffix>
+        <sys_class_name>sysevent_register</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-04-02 04:55:13</sys_created_on>
+        <sys_id>93caa134c3c4c3102a2e371d0501313b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1961958_ai_readi.scan.report.ready</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sysevent_register_93caa134c3c4c3102a2e371d0501313b</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-02 04:55:13</sys_updated_on>
+        <table>x_1961958_ai_readi_scan</table>
+    </sysevent_register>
+</record_update>

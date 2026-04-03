@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.RulePackManager</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>RulePackManager</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var RulePackManager = Class.create();
+RulePackManager.prototype = {
+  initialize: function() {
+    this.audit = new x_1961958_ai_readi.AuditService();
+    this.config = new x_1961958_ai_readi.ConfigService();
+  },
+  load: function(version, checksum, payload, corrId) {
+    if (!version||!checksum||!payload) { var e=new Error("version, checksum, payload required"); e.code="MISSING_FIELD"; e.httpStatus=400; throw e; }
+    gs.setProperty("x_1961958_ai_readi.rulepack."+version, JSON.stringify({ version:version, checksum:checksum, status:"inactive", loaded_at:new GlideDateTime().getValue() }));
+    this.audit.record("rulepack_load", { version:version }, corrId);
+    return { loaded_version:version };
+  },
+  activate: function(version, corrId) {
+    var p=gs.getProperty("x_1961958_ai_readi.rulepack."+version);
+    if (!p) { var e=new Error("Pack not found"); e.code="NOT_FOUND"; e.httpStatus=404; throw e; }
+    var pack=JSON.parse(p); pack.status="active";
+    gs.setProperty("x_1961958_ai_readi.rulepack."+version, JSON.stringify(pack));
+    this.config.patchConfig({ rule_pack_version:version });
+    this.audit.record("rulepack_activate", { version:version }, corrId);
+    return { active_version:version };
+  },
+  rollback: function(version, corrId) {
+    var p=gs.getProperty("x_1961958_ai_readi.rulepack."+version);
+    if (!p) { var e=new Error("Pack not found"); e.code="NOT_FOUND"; e.httpStatus=404; throw e; }
+    this.config.patchConfig({ rule_pack_version:version });
+    this.audit.record("rulepack_rollback", { rolled_back_to:version }, corrId);
+    return { rolled_back_to:version };
+  },
+  list: function() { return []; },
+  type: "RulePackManager"
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 11:17:27</sys_created_on>
+        <sys_id>14d54cbcc3fb32102a2e371d050131b2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>RulePackManager</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_14d54cbcc3fb32102a2e371d050131b2</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 11:17:27</sys_updated_on>
+    </sys_script_include>
+</record_update>

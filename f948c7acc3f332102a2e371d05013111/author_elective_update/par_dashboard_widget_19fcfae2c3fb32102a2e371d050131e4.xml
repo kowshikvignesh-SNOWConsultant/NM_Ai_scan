@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget">
+    <par_dashboard_widget action="DELETE">
+        <canvas display_value="">c07fbd6ec3b332102a2e371d05013117</canvas>
+        <component display_value="Rich text">2d56f06d55f46bbd4e79b5e624beb940</component>
+        <component_props>{"html":"&lt;p&gt;&lt;a href=\"/x_1961958_ai_readi_finding_list.do?sysparm_query=status!=resolved\"&gt;Mark Finding Resolved&lt;/a&gt;&lt;/p&gt;"}</component_props>
+        <h>5</h>
+        <name/>
+        <stored_component/>
+        <sys_class_name>par_dashboard_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-26 11:06:59</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>19fcfae2c3fb32102a2e371d050131e4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>par_dashboard_widget_19fcfae2c3fb32102a2e371d050131e4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-26 11:06:59</sys_updated_on>
+        <visualization/>
+        <w>9</w>
+        <widget_props/>
+        <x>23</x>
+        <y>0</y>
+    </par_dashboard_widget>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</application>
+        <file_path/>
+        <instance_id>d5191ce91b6ef5d86a85eb9b2d4bcb1e</instance_id>
+        <instance_name>dev213236</instance_name>
+        <name>par_dashboard_widget_19fcfae2c3fb32102a2e371d050131e4</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget"><par_dashboard_widget action="INSERT_OR_UPDATE"><canvas display_value="">c07fbd6ec3b332102a2e371d05013117</canvas><component display_value="Rich text">2d56f06d55f46bbd4e79b5e624beb940</component><component_props>{"html":"&lt;p&gt;&lt;a href=\"/x_1961958_ai_readi_finding_list.do?sysparm_query=status!=resolved\"&gt;Mark Finding Resolved&lt;/a&gt;&lt;/p&gt;"}</component_props><h>5</h><name/><stored_component/><sys_class_name>par_dashboard_widget</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-03-26 11:06:59</sys_created_on><sys_domain>global</sys_domain><sys_domain_path>/</sys_domain_path><sys_id>19fcfae2c3fb32102a2e371d050131e4</sys_id><sys_mod_count>0</sys_mod_count><sys_name/><sys_overrides/><sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package><sys_policy/><sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope><sys_update_name>par_dashboard_widget_19fcfae2c3fb32102a2e371d050131e4</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-03-26 11:06:59</sys_updated_on><visualization/><w>9</w><widget_props/><x>23</x><y>0</y></par_dashboard_widget></record_update>]]></payload>
+        <payload_hash>-1972964593</payload_hash>
+        <record_name/>
+        <reverted_from/>
+        <source>f948c7acc3f332102a2e371d05013114</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-26 11:06:59</sys_created_on>
+        <sys_id>1dfcfae2c3fb32102a2e371d050131e7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>19d29d37d9c0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-26 11:06:59</sys_updated_on>
+        <type>PAR Dashboard Widget</type>
+        <update_guid>d9fcfae264fb321086af59f51b7bbae6</update_guid>
+        <update_guid_history>d9fcfae264fb321086af59f51b7bbae6:-1972964593</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="">d10d7ee2c3fb32102a2e371d050131e2</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-26 11:07:15</sys_created_on>
+        <sys_db_object display_value="" name="par_dashboard_widget">par_dashboard_widget</sys_db_object>
+        <sys_id>0b1c89ae8ec74a409dbccbf3f037c090</sys_id>
+        <sys_metadata>19fcfae2c3fb32102a2e371d050131e4</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_scope_delete display_value="">78f3eb201ced4a2ca6d2927e1b19fcc4</sys_scope_delete>
+        <sys_update_name>par_dashboard_widget_19fcfae2c3fb32102a2e371d050131e4</sys_update_name>
+        <sys_update_version display_value="par_dashboard_widget_19fcfae2c3fb32102a2e371d050131e4">1dfcfae2c3fb32102a2e371d050131e7</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-26 11:07:15</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

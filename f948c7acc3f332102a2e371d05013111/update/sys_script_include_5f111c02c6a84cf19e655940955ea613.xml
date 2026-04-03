@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.AllowlistService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>AllowlistService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var AllowlistService = Class.create();
+AllowlistService.prototype = {
+  initialize: function() {
+    this.audit = new x_1961958_ai_readi.AuditService();
+  },
+
+  list: function() {
+    var results = [];
+    var gr = new GlideRecord('x_1961958_ai_readi_allowlist');
+    gr.orderByDesc('added_at');
+    gr.query();
+    while (gr.next()) results.push(this._toDTO(gr));
+    return results;
+  },
+
+  add: function(url, purpose, corrId) {
+    var gr = new GlideRecord('x_1961958_ai_readi_allowlist');
+    gr.initialize();
+    gr.setValue('url',      url);
+    gr.setValue('purpose',  purpose || '');
+    gr.setValue('added_by', gs.getUserID());
+    gr.setValue('added_at', new GlideDateTime().getValue());
+    var sysId = gr.insert();
+    this.audit.record('allowlist_change',
+      { action: 'add', url: url }, corrId);
+    return { sys_id: sysId, url: url, purpose: purpose };
+  },
+
+  remove: function(url, corrId) {
+    var gr = new GlideRecord('x_1961958_ai_readi_allowlist');
+    gr.addQuery('url', url);
+    gr.query();
+    if (gr.next()) {
+      gr.deleteRecord();
+      this.audit.record('allowlist_change',
+        { action: 'remove', url: url }, corrId);
+      return true;
+    }
+    return false;
+  },
+
+  isAllowed: function(url) {
+    var gr = new GlideRecord('x_1961958_ai_readi_allowlist');
+    gr.addQuery('url', url);
+    gr.setLimit(1);
+    gr.query();
+    return gr.next();
+  },
+
+  _toDTO: function(gr) {
+    return {
+      sys_id:    gr.getUniqueValue(),
+      url:       gr.getValue('url'),
+      purpose:   gr.getValue('purpose'),
+      added_by:  gr.getValue('added_by'),
+      added_at:  gr.getValue('added_at')
+    };
+  },
+
+  type: 'AllowlistService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 07:06:54</sys_created_on>
+        <sys_id>5f111c02c6a84cf19e655940955ea613</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>AllowlistService</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_5f111c02c6a84cf19e655940955ea613</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-20 09:50:13</sys_updated_on>
+    </sys_script_include>
+</record_update>

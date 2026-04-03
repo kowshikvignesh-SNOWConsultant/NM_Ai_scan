@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.ScoreService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>ScoreService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ScoreService = Class.create();
+ScoreService.prototype = {
+  initialize: function() {
+    this.smoother = new x_1961958_ai_readi.TrendSmoother();
+    this.config = new x_1961958_ai_readi.ConfigService();
+  },
+
+  computeScores: function(scanId) {
+
+    // Get config
+    var cfg = this.config.getConfig();
+    var weights = cfg ? cfg.weights : {};
+
+    // Severity weights
+    var sevW = {
+      critical: 40,
+      high: 20,
+      medium: 10,
+      low: 5,
+      info: 1
+    };
+
+    var domainPenalties = {};
+
+    // Fetch findings
+    var gr = new GlideRecord("x_1961958_ai_readi_finding");
+    gr.addQuery("scan", scanId);
+    gr.addQuery("status", "IN", "open,revalidated");
+    gr.query();
+
+    while (gr.next()) {
+      var d = gr.getValue("domain");
+      var sev = gr.getValue("severity");
+
+      domainPenalties[d] = (domainPenalties[d] || 0) + (sevW[sev] || 0);
+    }
+
+    // Calculate per domain score
+    var perDomain = {};
+    var domains = cfg ? cfg.domains : Object.keys(domainPenalties);
+
+    for (var i = 0; i < domains.length; i++) {
+      var dn = domains[i];
+      perDomain[dn] = Math.max(0, Math.min(100, 100 - (domainPenalties[dn] || 0)));
+    }
+
+    // Calculate overall score
+    var overall = 0;
+    var totalW = 0;
+
+    for (var d2 in perDomain) {
+      var w = weights[d2] ? parseFloat(weights[d2]) : 0.2;
+      overall += perDomain[d2] * w;
+      totalW += w;
+    }
+
+    if (totalW > 0)
+      overall = overall / totalW;
+
+    overall = Math.round(overall * 100) / 100;
+
+    // Total penalties
+    var totalPen = 0;
+    for (var d3 in domainPenalties) {
+      totalPen += domainPenalties[d3];
+    }
+
+    // Trend smoothing
+    var trend = this.smoother.smooth(overall, perDomain);
+
+    // Final score object
+    var scoreCard = {
+      overall: overall,
+      per_domain: perDomain,
+      penalties: totalPen,
+      trend: trend
+    };
+
+    // Save to scan table
+    var sg = new GlideRecord("x_1961958_ai_readi_scan");
+    if (sg.get(scanId)) {
+
+      // Save JSON
+      sg.setValue("scores", JSON.stringify(scoreCard));
+
+      // ✅ IMPORTANT: Save integer field for reporting
+      sg.setValue("overall_score", parseInt(overall));
+
+      sg.update();
+    }
+
+    return scoreCard;
+  },
+
+  type: "ScoreService"
+};
+
+
+
+// var ScoreService = Class.create();
+// ScoreService.prototype = {
+//     initialize: function() {
+//         this.smoother = new x_1961958_ai_readi.TrendSmoother();
+//         this.config = new x_1961958_ai_readi.ConfigService();
+//     },
+//     computeScores: function(scanId) {
+//         var cfg = this.config.getConfig();
+//         var weights = cfg ? cfg.weights : {};
+//         var sevW = {
+//             critical: 40,
+//             high: 20,
+//             medium: 10,
+//             low: 5,
+//             info: 1
+//         };
+//         var domainPenalties = {};
+//         var gr = new GlideRecord("x_1961958_ai_readi_finding");
+//         gr.addQuery("scan", scanId);
+//         gr.addQuery("status", "IN", "open,revalidated");
+//         gr.query();
+//         while (gr.next()) {
+//             var d = gr.getValue("domain");
+//             var sev = gr.getValue("severity");
+//             domainPenalties[d] = (domainPenalties[d] || 0) + (sevW[sev] || 0);
+//         }
+//         var perDomain = {};
+//         var domains = cfg ? cfg.domains : Object.keys(domainPenalties);
+//         for (var i = 0; i < domains.length; i++) {
+//             var dn = domains[i];
+//             perDomain[dn] = Math.max(0, Math.min(100, 100 - (domainPenalties[dn] || 0)));
+//         }
+//         var overall = 0,
+//             totalW = 0;
+//         for (var d2 in perDomain) {
+//             var w = weights[d2] ? parseFloat(weights[d2]) : 0.2;
+//             overall += perDomain[d2] * w;
+//             totalW += w;
+//         }
+//         if (totalW > 0) overall = overall / totalW;
+//         overall = Math.round(overall * 100) / 100;
+//         var totalPen = 0;
+//         for (var d3 in domainPenalties) totalPen += domainPenalties[d3];
+//         var trend = this.smoother.smooth(overall, perDomain);
+//         var scoreCard = {
+//             overall: overall,
+//             per_domain: perDomain,
+//             penalties: totalPen,
+//             trend: trend
+//         };
+//         var sg = new GlideRecord("x_1961958_ai_readi_scan");
+//         if (sg.get(scanId)) {
+//             sg.setValue("scores", JSON.stringify(scoreCard));
+
+//             sg.setValue("overall_score", overall);
+
+//             sg.update();
+//         }
+//         return scoreCard;
+//     },
+//     type: "ScoreService"
+// };]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-20 11:22:31</sys_created_on>
+        <sys_id>16f6c870c33f32102a2e371d050131a9</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>ScoreService</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_16f6c870c33f32102a2e371d050131a9</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-24 07:56:01</sys_updated_on>
+    </sys_script_include>
+</record_update>

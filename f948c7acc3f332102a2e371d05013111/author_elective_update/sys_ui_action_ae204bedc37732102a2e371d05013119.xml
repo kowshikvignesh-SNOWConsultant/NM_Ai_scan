@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_ui_action">
+    <sys_ui_action action="DELETE">
+        <action_name>run_scan_now</action_name>
+        <active>false</active>
+        <client>true</client>
+        <client_script_v2><![CDATA[function onClick(g_form) {
+
+}]]></client_script_v2>
+        <comments/>
+        <condition>gs.hasRole('admin')</condition>
+        <form_action>true</form_action>
+        <form_button>true</form_button>
+        <form_button_v2>false</form_button_v2>
+        <form_context_menu>false</form_context_menu>
+        <form_link>false</form_link>
+        <form_menu_button_v2>false</form_menu_button_v2>
+        <form_style/>
+        <format_for_configurable_workspace>false</format_for_configurable_workspace>
+        <hint/>
+        <isolate_script>true</isolate_script>
+        <list_action>false</list_action>
+        <list_banner_button>false</list_banner_button>
+        <list_button>false</list_button>
+        <list_choice>false</list_choice>
+        <list_context_menu>false</list_context_menu>
+        <list_link>false</list_link>
+        <list_save_with_form_button>false</list_save_with_form_button>
+        <list_style/>
+        <messages/>
+        <name>Run Scan Now</name>
+        <onclick>onClick()</onclick>
+        <order>100</order>
+        <script><![CDATA[function onClick() {
+    if (!confirm('Start an AI Readiness Scan now?')) {
+        return;
+    }
+
+    var ga = new GlideAjax('x_1961958_ai_readi.AiReadinessAjax');
+    ga.addParam('sysparm_name', 'startScan');
+    ga.addParam('sysparm_reason', 'manual_ui_trigger');
+
+    ga.getXMLAnswer(function(response) {
+        if (!response || response === 'null') {
+            g_form.addErrorMessage('No valid response returned from AiReadinessAjax.');
+            return;
+        }
+
+        try {
+            var result = JSON.parse(response);
+
+            if (!result) {
+                g_form.addErrorMessage('Parsed response is null. Raw response: ' + response);
+                return;
+            }
+
+            if (result.status === 'queued_pending') {
+                g_form.addInfoMessage('Scan queued because another scan is running. Correlation ID: ' + (result.correlation_id || 'N/A'));
+            } else if (result.status === 'running') {
+                g_form.addInfoMessage('Scan started successfully. Scan ID: ' + (result.scan_id || 'N/A'));
+            } else if (result.success === false) {
+                g_form.addErrorMessage('Scan failed: ' + (result.message || result.code || 'Unknown error'));
+            } else {
+                g_form.addErrorMessage('Unexpected response: ' + response);
+            }
+        } catch (e) {
+            g_form.addErrorMessage('Response parse error: ' + e.message + ' | Raw response: ' + response);
+        }
+    });
+}]]></script>
+        <show_insert>true</show_insert>
+        <show_multiple_update>false</show_multiple_update>
+        <show_query>false</show_query>
+        <show_update>true</show_update>
+        <sys_class_name>sys_ui_action</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-23 08:49:21</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>ae204bedc37732102a2e371d05013119</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Run Scan Now</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_ui_action_ae204bedc37732102a2e371d05013119</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-23 09:00:05</sys_updated_on>
+        <table>x_1961958_ai_readi_config</table>
+        <ui11_compatible>true</ui11_compatible>
+        <ui16_compatible>false</ui16_compatible>
+    </sys_ui_action>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</application>
+        <file_path/>
+        <instance_id>d5191ce91b6ef5d86a85eb9b2d4bcb1e</instance_id>
+        <instance_name>dev213236</instance_name>
+        <name>sys_ui_action_ae204bedc37732102a2e371d05013119</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update sys_domain="global" table="sys_ui_action"&gt;&lt;sys_ui_action action="INSERT_OR_UPDATE"&gt;&lt;action_name&gt;run_scan_now&lt;/action_name&gt;&lt;active&gt;false&lt;/active&gt;&lt;client&gt;true&lt;/client&gt;&lt;client_script_v2&gt;&lt;![CDATA[function onClick(g_form) {
+
+}]]&gt;&lt;/client_script_v2&gt;&lt;comments/&gt;&lt;condition&gt;gs.hasRole('admin')&lt;/condition&gt;&lt;form_action&gt;true&lt;/form_action&gt;&lt;form_button&gt;true&lt;/form_button&gt;&lt;form_button_v2&gt;false&lt;/form_button_v2&gt;&lt;form_context_menu&gt;false&lt;/form_context_menu&gt;&lt;form_link&gt;false&lt;/form_link&gt;&lt;form_menu_button_v2&gt;false&lt;/form_menu_button_v2&gt;&lt;form_style/&gt;&lt;format_for_configurable_workspace&gt;false&lt;/format_for_configurable_workspace&gt;&lt;hint/&gt;&lt;isolate_script&gt;true&lt;/isolate_script&gt;&lt;list_action&gt;false&lt;/list_action&gt;&lt;list_banner_button&gt;false&lt;/list_banner_button&gt;&lt;list_button&gt;false&lt;/list_button&gt;&lt;list_choice&gt;false&lt;/list_choice&gt;&lt;list_context_menu&gt;false&lt;/list_context_menu&gt;&lt;list_link&gt;false&lt;/list_link&gt;&lt;list_save_with_form_button&gt;false&lt;/list_save_with_form_button&gt;&lt;list_style/&gt;&lt;messages/&gt;&lt;name&gt;Run Scan Now&lt;/name&gt;&lt;onclick&gt;onClick()&lt;/onclick&gt;&lt;order&gt;100&lt;/order&gt;&lt;script&gt;&lt;![CDATA[function onClick() {
+    if (!confirm('Start an AI Readiness Scan now?')) {
+        return;
+    }
+
+    var ga = new GlideAjax('x_1961958_ai_readi.AiReadinessAjax');
+    ga.addParam('sysparm_name', 'startScan');
+    ga.addParam('sysparm_reason', 'manual_ui_trigger');
+
+    ga.getXMLAnswer(function(response) {
+        if (!response || response === 'null') {
+            g_form.addErrorMessage('No valid response returned from AiReadinessAjax.');
+            return;
+        }
+
+        try {
+            var result = JSON.parse(response);
+
+            if (!result) {
+                g_form.addErrorMessage('Parsed response is null. Raw response: ' + response);
+                return;
+            }
+
+            if (result.status === 'queued_pending') {
+                g_form.addInfoMessage('Scan queued because another scan is running. Correlation ID: ' + (result.correlation_id || 'N/A'));
+            } else if (result.status === 'running') {
+                g_form.addInfoMessage('Scan started successfully. Scan ID: ' + (result.scan_id || 'N/A'));
+            } else if (result.success === false) {
+                g_form.addErrorMessage('Scan failed: ' + (result.message || result.code || 'Unknown error'));
+            } else {
+                g_form.addErrorMessage('Unexpected response: ' + response);
+            }
+        } catch (e) {
+            g_form.addErrorMessage('Response parse error: ' + e.message + ' | Raw response: ' + response);
+        }
+    });
+}]]&gt;&lt;/script&gt;&lt;show_insert&gt;true&lt;/show_insert&gt;&lt;show_multiple_update&gt;false&lt;/show_multiple_update&gt;&lt;show_query&gt;false&lt;/show_query&gt;&lt;show_update&gt;true&lt;/show_update&gt;&lt;sys_class_name&gt;sys_ui_action&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-03-23 08:49:21&lt;/sys_created_on&gt;&lt;sys_domain&gt;global&lt;/sys_domain&gt;&lt;sys_domain_path&gt;/&lt;/sys_domain_path&gt;&lt;sys_id&gt;ae204bedc37732102a2e371d05013119&lt;/sys_id&gt;&lt;sys_mod_count&gt;3&lt;/sys_mod_count&gt;&lt;sys_name&gt;Run Scan Now&lt;/sys_name&gt;&lt;sys_overrides/&gt;&lt;sys_package display_value="Ai Readiness" source="x_1961958_ai_readi"&gt;f948c7acc3f332102a2e371d05013111&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Ai Readiness"&gt;f948c7acc3f332102a2e371d05013111&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ui_action_ae204bedc37732102a2e371d05013119&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-03-23 09:00:05&lt;/sys_updated_on&gt;&lt;table&gt;x_1961958_ai_readi_config&lt;/table&gt;&lt;ui11_compatible&gt;true&lt;/ui11_compatible&gt;&lt;ui16_compatible&gt;false&lt;/ui16_compatible&gt;&lt;/sys_ui_action&gt;&lt;/record_update&gt;</payload>
+        <payload_hash>2096644018</payload_hash>
+        <record_name>Run Scan Now</record_name>
+        <reverted_from/>
+        <source>f948c7acc3f332102a2e371d05013114</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-23 09:00:05</sys_created_on>
+        <sys_id>5d23c765c3b732102a2e371d05013114</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>19d19ec3b4e0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-23 09:00:05</sys_updated_on>
+        <type>UI Action</type>
+        <update_guid>1d23c76500b73210643d1b2948237613</update_guid>
+        <update_guid_history>1d23c76500b73210643d1b2948237613:2096644018,1b424fe1b3b732107ed5019df05c6e74:-711743351,a9c18ba103b73210b759f118242091ab:-1646769629,4cb04bedcf773210a03343dece312fcf:650291469</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-23 09:08:32</sys_created_on>
+        <sys_db_object display_value="" name="sys_ui_action">sys_ui_action</sys_db_object>
+        <sys_id>730dac450a34471dbaa56b75a02e8501</sys_id>
+        <sys_metadata>ae204bedc37732102a2e371d05013119</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Run Scan Now</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_parent display_value="Ai Readi Config">5f794f20c33732102a2e371d050131ef</sys_parent>
+        <sys_policy/>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_scope_delete display_value="">78f3eb201ced4a2ca6d2927e1b19fcc4</sys_scope_delete>
+        <sys_update_name>sys_ui_action_ae204bedc37732102a2e371d05013119</sys_update_name>
+        <sys_update_version display_value="sys_ui_action_ae204bedc37732102a2e371d05013119">5d23c765c3b732102a2e371d05013114</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-23 09:08:32</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

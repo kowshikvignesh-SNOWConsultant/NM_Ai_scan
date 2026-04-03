@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1961958_ai_readi.FinancialsService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>FinancialsService</description>
+        <mobile_callable>false</mobile_callable>
+        <name>FinancialsService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var FinancialsService = Class.create();
+FinancialsService.prototype = {
+  initialize: function() {},
+
+computeTotals: function(currency, suppression, scanId) {
+    var total_low = 0, total_likely = 0, total_high = 0;
+    var gr = new GlideRecord('x_1961958_ai_readi_finding');
+    if (scanId) gr.addQuery('scan', scanId);
+    gr.addQuery('status', '!=', 'resolved');
+    if (suppression) gr.addQuery('status', '!=', 'revalidated');
+    gr.query();
+    while (gr.next()) {
+        total_low    += parseFloat(gr.getValue('financial_low')    || 0);
+        total_likely += parseFloat(gr.getValue('financial_likely') || 0);
+        total_high   += parseFloat(gr.getValue('financial_high')   || 0);
+    }
+    return {
+        total_low:    Math.round(total_low),
+        total_likely: Math.round(total_likely),
+        total_high:   Math.round(total_high),
+        currency:     currency || 'USD'
+    };
+},
+  writeFindingFinancials: function(finding_sys_id, low, likely, high) {
+    var gr = new GlideRecord('x_1961958_ai_readi_finding');
+    if (!gr.get(finding_sys_id)) return false;
+    gr.setValue('financial_low',    low    || 0);
+    gr.setValue('financial_likely', likely || 0);
+    gr.setValue('financial_high',   high   || 0);
+    gr.update();
+    return true;
+  },
+
+  type: 'FinancialsService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-26 12:17:12</sys_created_on>
+        <sys_id>24cc07e6c37f32102a2e371d050131b4</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>FinancialsService</sys_name>
+        <sys_package display_value="Ai Readiness" source="x_1961958_ai_readi">f948c7acc3f332102a2e371d05013111</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Ai Readiness">f948c7acc3f332102a2e371d05013111</sys_scope>
+        <sys_update_name>sys_script_include_24cc07e6c37f32102a2e371d050131b4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-27 05:18:31</sys_updated_on>
+    </sys_script_include>
+</record_update>
